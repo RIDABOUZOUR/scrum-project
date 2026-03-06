@@ -1,0 +1,49 @@
+package org.example.scrumproject.controller;
+
+import jakarta.validation.Valid;
+import lombok.RequiredArgsConstructor;
+import org.example.scrumproject.dto.page.PageResponseDTO;
+import org.example.scrumproject.dto.project.ProjectDetailsDto;
+import org.example.scrumproject.dto.project.ProjectRequestDTO;
+import org.example.scrumproject.dto.project.ProjectResponseDto;
+import org.example.scrumproject.service.ProjectService;
+import org.springframework.data.domain.Pageable;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.*;
+
+@RestController
+@RequestMapping("/api/projects")
+@RequiredArgsConstructor
+public class ProjectController {
+    private final ProjectService service;
+
+    @PostMapping
+    public ResponseEntity<ProjectResponseDto> creeateProject(@Valid @RequestBody ProjectRequestDTO projectRequestDTO){
+        ProjectResponseDto projectResponseDto = service.addProject(projectRequestDTO);
+        return ResponseEntity.status(HttpStatus.CREATED).body(projectResponseDto);
+    }
+
+    @DeleteMapping("/{id}")
+    public ResponseEntity<Void> deleteProject(@PathVariable Long id){
+        service.deleteProject(id);
+        return ResponseEntity.noContent().build();
+    }
+    @PutMapping("/{id}")
+    public ResponseEntity<ProjectResponseDto> updateProject(
+            @PathVariable Long id,
+            @Valid @RequestBody ProjectRequestDTO dto) {
+
+        ProjectResponseDto response = service.updateProject(id, dto);
+        return ResponseEntity.ok(response);
+    }
+
+    @GetMapping
+    public ResponseEntity<PageResponseDTO<ProjectResponseDto>> getAllProjects(Pageable pageable) {
+        return ResponseEntity.ok(service.getAllProjects(pageable));
+    }
+    @GetMapping("/{id}")
+    public ResponseEntity<ProjectDetailsDto> getProject(@PathVariable Long id) {
+        return ResponseEntity.ok(service.getProject(id));
+    }
+}
