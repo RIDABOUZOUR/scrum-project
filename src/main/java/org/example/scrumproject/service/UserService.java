@@ -1,0 +1,15 @@
+package org.example.scrumproject.service;
+
+import org.example.scrumproject.dto.page.PageResponseDTO;
+import org.example.scrumproject.dto.user.UserDetailsDto;
+import org.example.scrumproject.dto.user.UserRequestDto;
+import org.example.scrumproject.dto.user.UserResponseDto;
+import org.springframework.data.domain.Pageable;
+
+public interface UserService {
+    UserResponseDto addUser(UserRequestDto userRequestDto);
+    void deleteUser(Long id);
+    UserResponseDto updateUser(Long id, UserRequestDto dto);
+    PageResponseDTO<UserResponseDto> getAllUsers(Pageable pageable);
+    UserDetailsDto getUser(Long id);
+}

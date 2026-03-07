@@ -1,9 +1,7 @@
 package org.example.scrumproject.entity;
 
 import jakarta.persistence.*;
-import lombok.Getter;
-import lombok.RequiredArgsConstructor;
-import lombok.Setter;
+import lombok.*;
 import org.example.scrumproject.enums.Role;
 
 import java.util.List;
@@ -11,8 +9,11 @@ import java.util.List;
 @Entity
 @Getter
 @Setter
-@RequiredArgsConstructor
+@Builder
+@AllArgsConstructor
+@NoArgsConstructor
 public class User {
+
 
     @Id @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
