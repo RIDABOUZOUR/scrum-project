@@ -34,6 +34,8 @@ class ProjectServiceImpTest {
     private ProjectRepository repository;
     @Mock
     private ProjectMapper mapper;
+    @Mock
+    private org.example.scrumproject.repository.ProductBacklogRepository productBacklogRepository;
     @InjectMocks
     private ProjectServiceImp service;
 
@@ -89,6 +91,7 @@ class ProjectServiceImpTest {
 
         verify(mapper).toEntity(requestDTO);
         verify(repository).save(project);
+        verify(productBacklogRepository).save(any(org.example.scrumproject.entity.ProductBacklog.class));
         verify(mapper).toResponseDto(project);
     }
     @Test

@@ -5,6 +5,7 @@ import org.example.scrumproject.dto.page.PageResponseDTO;
 import org.example.scrumproject.dto.project.ProjectDetailsDto;
 import org.example.scrumproject.dto.project.ProjectRequestDTO;
 import org.example.scrumproject.dto.project.ProjectResponseDto;
+import org.example.scrumproject.entity.ProductBacklog;
 import org.example.scrumproject.entity.Project;
 import org.example.scrumproject.exception.ProjectNotFoundException;
 import org.example.scrumproject.mapper.ProjectMapper;
@@ -12,17 +13,26 @@ import org.example.scrumproject.repository.ProjectRepository;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 @Service
 @RequiredArgsConstructor
+@Transactional
 public class ProjectServiceImp implements ProjectService {
     private final ProjectRepository projectRepository;
     private final ProjectMapper mapper;
+    private final org.example.scrumproject.repository.ProductBacklogRepository productBacklogRepository;
 
     @Override
     public ProjectResponseDto addProject(ProjectRequestDTO projectRequestDTO) {
-        Project project = projectRepository.save(mapper.toEntity(projectRequestDTO));
-        return mapper.toResponseDto(project);
+        Project project = mapper.toEntity(projectRequestDTO);
+        Project savedProject = projectRepository.save(project);
+        
+        ProductBacklog backlog = new ProductBacklog();
+        backlog.setProject(savedProject);
+        productBacklogRepository.save(backlog);
+        
+        return mapper.toResponseDto(savedProject);
     }
 
     @Override
