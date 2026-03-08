@@ -19,23 +19,23 @@ public class EpicController {
     private final EpicService epicService;
 
     @PostMapping
-    public ResponseEntity<EpicResponseDto> createEpic(@PathVariable Long projectId, @Valid @RequestBody EpicRequestDto dto) {
+    public ResponseEntity<EpicResponseDto> createEpic(@PathVariable("projectId") Long projectId, @Valid @RequestBody EpicRequestDto dto) {
         return ResponseEntity.ok(epicService.createEpic(projectId, dto));
     }
 
     @GetMapping("/{id}")
-    public ResponseEntity<EpicDetailsDto> getEpic(@PathVariable Long id) {
+    public ResponseEntity<EpicDetailsDto> getEpic(@PathVariable("id") Long id) {
         return ResponseEntity.ok(epicService.getEpic(id));
     }
 
     @DeleteMapping("/{id}")
-    public ResponseEntity<Void> deleteEpic(@PathVariable Long id) {
+    public ResponseEntity<Void> deleteEpic(@PathVariable("id") Long id) {
         epicService.deleteEpic(id);
         return ResponseEntity.noContent().build();
     }
 
     @GetMapping
-    public ResponseEntity<PageResponseDTO<EpicResponseDto>> getAllEpics(@PathVariable Long projectId, Pageable pageable) {
+    public ResponseEntity<PageResponseDTO<EpicResponseDto>> getAllEpics(@PathVariable("projectId") Long projectId, Pageable pageable) {
         return ResponseEntity.ok(epicService.getAllEpicsByProject(projectId, pageable));
     }
 }

@@ -19,16 +19,19 @@ public class ProductBacklogServiceImpl implements ProductBacklogService {
     private final ProductBacklogMapper mapper;
 
     @Override
+    @Transactional(readOnly = true)
     public ProductBacklogResponseDto getProductBacklog(Long projectId) {
-        ProductBacklog backlog = productBacklogRepository.findByProjectId(projectId)
-                .orElseThrow(() -> new ProductBacklogNotFoundException("Product Backlog not found for project id: " + projectId));
-        return mapper.toResponseDto(backlog);
+        return mapper.toResponseDto(findBacklogByProjectId(projectId));
     }
 
     @Override
+    @Transactional(readOnly = true)
     public ProductBacklogDetailsDto getProductBacklogDetails(Long projectId) {
-        ProductBacklog backlog = productBacklogRepository.findByProjectId(projectId)
+        return mapper.toDetailsDto(findBacklogByProjectId(projectId));
+    }
+
+    private ProductBacklog findBacklogByProjectId(Long projectId) {
+        return productBacklogRepository.findByProjectId(projectId)
                 .orElseThrow(() -> new ProductBacklogNotFoundException("Product Backlog not found for project id: " + projectId));
-        return mapper.toDetailsDto(backlog);
     }
 }

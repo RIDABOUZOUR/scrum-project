@@ -25,13 +25,13 @@ public class ProjectController {
     }
 
     @DeleteMapping("/{id}")
-    public ResponseEntity<Void> deleteProject(@PathVariable Long id){
+    public ResponseEntity<Void> deleteProject(@PathVariable("id") Long id){
         service.deleteProject(id);
         return ResponseEntity.noContent().build();
     }
     @PutMapping("/{id}")
     public ResponseEntity<ProjectResponseDto> updateProject(
-            @PathVariable Long id,
+            @PathVariable("id") Long id,
             @Valid @RequestBody ProjectRequestDTO dto) {
 
         ProjectResponseDto response = service.updateProject(id, dto);
@@ -43,7 +43,7 @@ public class ProjectController {
         return ResponseEntity.ok(service.getAllProjects(pageable));
     }
     @GetMapping("/{id}")
-    public ResponseEntity<ProjectDetailsDto> getProject(@PathVariable Long id) {
+    public ResponseEntity<ProjectDetailsDto> getProject(@PathVariable("id") Long id) {
         return ResponseEntity.ok(service.getProject(id));
     }
 }

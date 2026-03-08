@@ -18,12 +18,12 @@ public class ProductBacklogController {
     private final ProductBacklogService productBacklogService;
 
     @GetMapping
-    public ResponseEntity<ProductBacklogResponseDto> getProductBacklog(@PathVariable Long projectId) {
+    public ResponseEntity<ProductBacklogResponseDto> getProductBacklog(@PathVariable("projectId") Long projectId) {
         return ResponseEntity.ok(productBacklogService.getProductBacklog(projectId));
     }
 
     @GetMapping("/details")
-    public ResponseEntity<ProductBacklogDetailsDto> getProductBacklogDetails(@PathVariable Long projectId) {
+    public ResponseEntity<ProductBacklogDetailsDto> getProductBacklogDetails(@PathVariable("projectId") Long projectId) {
         return ResponseEntity.ok(productBacklogService.getProductBacklogDetails(projectId));
     }
 }

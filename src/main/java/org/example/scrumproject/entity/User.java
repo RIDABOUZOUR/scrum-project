@@ -31,6 +31,6 @@ public class User {
     )
     private List<Project> projects;
 
-    @OneToMany(mappedBy = "assignedTo")
+    @OneToMany(mappedBy = "assignedUser")
     private List<Task> tasks;
 }

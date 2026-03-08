@@ -25,7 +25,8 @@ public class GlobalExceptionHandler {
             UserNotFoundException.class,
             ProductBacklogNotFoundException.class,
             UserStoryNotFoundException.class,
-            EpicNotFoundException.class
+            EpicNotFoundException.class,
+            TaskNotFoundException.class
     })
     public ResponseEntity<String> handleNotFoundExceptions(RuntimeException ex) {
         return ResponseEntity.status(HttpStatus.NOT_FOUND).body(ex.getMessage());

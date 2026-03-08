@@ -1,0 +1,26 @@
+package org.example.scrumproject.mapper;
+
+import org.example.scrumproject.dto.task.TaskRequestDto;
+import org.example.scrumproject.dto.task.TaskResponseDto;
+import org.example.scrumproject.entity.Task;
+import org.mapstruct.Mapper;
+import org.mapstruct.Mapping;
+import org.mapstruct.MappingTarget;
+
+@Mapper(componentModel = "spring")
+public interface TaskMapper {
+
+    @Mapping(target = "userStoryId", source = "userStory.id")
+    @Mapping(target = "assignedUserId", source = "assignedUser.id")
+    TaskResponseDto toResponseDto(Task task);
+
+    @Mapping(target = "id", ignore = true)
+    @Mapping(target = "userStory", ignore = true)
+    @Mapping(target = "assignedUser", ignore = true)
+    Task toEntity(TaskRequestDto dto);
+
+    @Mapping(target = "id", ignore = true)
+    @Mapping(target = "userStory", ignore = true)
+    @Mapping(target = "assignedUser", ignore = true)
+    void updateTaskFromDto(TaskRequestDto dto, @MappingTarget Task task);
+}

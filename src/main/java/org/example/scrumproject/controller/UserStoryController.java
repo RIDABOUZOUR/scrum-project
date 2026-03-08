@@ -18,28 +18,28 @@ public class UserStoryController {
     private final UserStoryService userStoryService;
 
     @PostMapping
-    public ResponseEntity<UserStoryResponseDto> createUserStory(@PathVariable Long projectId, @Valid @RequestBody UserStoryRequestDto dto) {
+    public ResponseEntity<UserStoryResponseDto> createUserStory(@PathVariable("projectId") Long projectId, @Valid @RequestBody UserStoryRequestDto dto) {
         return ResponseEntity.ok(userStoryService.createUserStory(projectId, dto));
     }
 
     @GetMapping("/{id}")
-    public ResponseEntity<UserStoryResponseDto> getUserStory(@PathVariable Long id) {
+    public ResponseEntity<UserStoryResponseDto> getUserStory(@PathVariable("id") Long id) {
         return ResponseEntity.ok(userStoryService.getUserStory(id));
     }
 
     @PutMapping("/{id}")
-    public ResponseEntity<UserStoryResponseDto> updateUserStory(@PathVariable Long id, @Valid @RequestBody UserStoryRequestDto dto) {
+    public ResponseEntity<UserStoryResponseDto> updateUserStory(@PathVariable("id") Long id, @Valid @RequestBody UserStoryRequestDto dto) {
         return ResponseEntity.ok(userStoryService.updateUserStory(id, dto));
     }
 
     @DeleteMapping("/{id}")
-    public ResponseEntity<Void> deleteUserStory(@PathVariable Long id) {
+    public ResponseEntity<Void> deleteUserStory(@PathVariable("id") Long id) {
         userStoryService.deleteUserStory(id);
         return ResponseEntity.noContent().build();
     }
 
     @GetMapping
-    public ResponseEntity<PageResponseDTO<UserStoryResponseDto>> getAllUserStories(@PathVariable Long projectId, Pageable pageable) {
+    public ResponseEntity<PageResponseDTO<UserStoryResponseDto>> getAllUserStories(@PathVariable("projectId") Long projectId, Pageable pageable) {
         return ResponseEntity.ok(userStoryService.getAllUserStoriesByProject(projectId, pageable));
     }
 }

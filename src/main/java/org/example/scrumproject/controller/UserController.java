@@ -25,14 +25,14 @@ public class UserController {
     }
 
     @DeleteMapping("/{id}")
-    public ResponseEntity<Void> deleteUser(@PathVariable Long id) {
+    public ResponseEntity<Void> deleteUser(@PathVariable("id") Long id) {
         service.deleteUser(id);
         return ResponseEntity.noContent().build();
     }
 
     @PutMapping("/{id}")
     public ResponseEntity<UserResponseDto> updateUser(
-            @PathVariable Long id,
+            @PathVariable("id") Long id,
             @Valid @RequestBody UserRequestDto dto) {
 
         UserResponseDto response = service.updateUser(id, dto);
@@ -45,7 +45,7 @@ public class UserController {
     }
 
     @GetMapping("/{id}")
-    public ResponseEntity<UserDetailsDto> getUser(@PathVariable Long id) {
+    public ResponseEntity<UserDetailsDto> getUser(@PathVariable("id") Long id) {
         return ResponseEntity.ok(service.getUser(id));
     }
 }

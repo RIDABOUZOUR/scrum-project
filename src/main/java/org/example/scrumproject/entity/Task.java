@@ -1,21 +1,22 @@
 package org.example.scrumproject.entity;
 
 import jakarta.persistence.*;
-import lombok.Getter;
-import lombok.RequiredArgsConstructor;
-import lombok.Setter;
+import lombok.*;
 import org.example.scrumproject.enums.Status;
 
 @Entity
 @Getter
 @Setter
-@RequiredArgsConstructor
+@Builder
+@AllArgsConstructor
+@NoArgsConstructor
 public class Task {
 
     @Id @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
     private String description;
+    @Enumerated(EnumType.STRING)
     private Status status;
 
     @ManyToOne
@@ -23,6 +24,6 @@ public class Task {
     private UserStory userStory;
 
     @ManyToOne
-    @JoinColumn(name = "assigned_to")
-    private User assignedTo;
+    @JoinColumn(name = "assigned_user_id")
+    private User assignedUser;
 }

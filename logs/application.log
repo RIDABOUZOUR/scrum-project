@@ -1,0 +1,279 @@
+2026-03-08T17:42:22.422Z  INFO 17570 --- [scrum-project] [main] o.e.s.ScrumProjectApplication            : Starting ScrumProjectApplication using Java 21.0.10 with PID 17570 (/home/rida/Documents/project-fullstack/scrum-project/target/classes started by rida in /home/rida/Documents/project-fullstack/scrum-project)
+2026-03-08T17:42:22.425Z DEBUG 17570 --- [scrum-project] [main] o.e.s.ScrumProjectApplication            : Running with Spring Boot v4.0.3, Spring v7.0.5
+2026-03-08T17:42:22.427Z  INFO 17570 --- [scrum-project] [main] o.e.s.ScrumProjectApplication            : No active profile set, falling back to 1 default profile: "default"
+2026-03-08T17:42:23.517Z  INFO 17570 --- [scrum-project] [main] .s.d.r.c.RepositoryConfigurationDelegate : Bootstrapping Spring Data JPA repositories in DEFAULT mode.
+2026-03-08T17:42:23.621Z  INFO 17570 --- [scrum-project] [main] .s.d.r.c.RepositoryConfigurationDelegate : Finished Spring Data repository scanning in 91 ms. Found 6 JPA repository interfaces.
+2026-03-08T17:42:24.435Z  INFO 17570 --- [scrum-project] [main] o.s.boot.tomcat.TomcatWebServer          : Tomcat initialized with port 8080 (http)
+2026-03-08T17:42:24.452Z  INFO 17570 --- [scrum-project] [main] o.apache.catalina.core.StandardService   : Starting service [Tomcat]
+2026-03-08T17:42:24.452Z  INFO 17570 --- [scrum-project] [main] o.apache.catalina.core.StandardEngine    : Starting Servlet engine: [Apache Tomcat/11.0.18]
+2026-03-08T17:42:24.503Z  INFO 17570 --- [scrum-project] [main] b.w.c.s.WebApplicationContextInitializer : Root WebApplicationContext: initialization completed in 2020 ms
+2026-03-08T17:42:24.779Z  INFO 17570 --- [scrum-project] [main] org.hibernate.orm.jpa                    : HHH008540: Processing PersistenceUnitInfo [name: default]
+2026-03-08T17:42:24.857Z  INFO 17570 --- [scrum-project] [main] org.hibernate.orm.core                   : HHH000001: Hibernate ORM core version 7.2.4.Final
+2026-03-08T17:42:25.414Z  INFO 17570 --- [scrum-project] [main] o.s.o.j.p.SpringPersistenceUnitInfo      : No LoadTimeWeaver setup: ignoring JPA class transformer
+2026-03-08T17:42:25.464Z  INFO 17570 --- [scrum-project] [main] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Starting...
+2026-03-08T17:42:25.740Z  INFO 17570 --- [scrum-project] [main] com.zaxxer.hikari.pool.HikariPool        : HikariPool-1 - Added connection com.mysql.cj.jdbc.ConnectionImpl@6cb662e8
+2026-03-08T17:42:25.743Z  INFO 17570 --- [scrum-project] [main] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Start completed.
+2026-03-08T17:42:25.859Z  INFO 17570 --- [scrum-project] [main] org.hibernate.orm.connections.pooling    : HHH10001005: Database info:
+	Database JDBC URL [jdbc:mysql://localhost:3306/scrum_db?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC&createDatabaseIfNotExist=true]
+	Database driver: MySQL Connector/J
+	Database dialect: MySQLDialect
+	Database version: 8.4.8
+	Default catalog/schema: scrum_db/undefined
+	Autocommit mode: undefined/unknown
+	Isolation level: REPEATABLE_READ [default REPEATABLE_READ]
+	JDBC fetch size: none
+	Pool: DataSourceConnectionProvider
+	Minimum pool size: undefined/unknown
+	Maximum pool size: undefined/unknown
+2026-03-08T17:42:27.289Z  INFO 17570 --- [scrum-project] [main] org.hibernate.orm.core                   : HHH000489: No JTA platform available (set 'hibernate.transaction.jta.platform' to enable JTA platform integration)
+2026-03-08T17:42:27.646Z  INFO 17570 --- [scrum-project] [main] j.LocalContainerEntityManagerFactoryBean : Initialized JPA EntityManagerFactory for persistence unit 'default'
+2026-03-08T17:42:27.853Z  INFO 17570 --- [scrum-project] [main] o.s.d.j.r.query.QueryEnhancerFactories   : Hibernate is in classpath; If applicable, HQL parser will be used.
+2026-03-08T17:42:28.600Z  WARN 17570 --- [scrum-project] [main] JpaBaseConfiguration$JpaWebConfiguration : spring.jpa.open-in-view is enabled by default. Therefore, database queries may be performed during view rendering. Explicitly configure spring.jpa.open-in-view to disable this warning
+2026-03-08T17:42:29.417Z  INFO 17570 --- [scrum-project] [main] o.s.boot.tomcat.TomcatWebServer          : Tomcat started on port 8080 (http) with context path '/'
+2026-03-08T17:42:29.427Z  INFO 17570 --- [scrum-project] [main] o.e.s.ScrumProjectApplication            : Started ScrumProjectApplication in 7.598 seconds (process running for 8.504)
+2026-03-08T17:42:29.432Z  WARN 17570 --- [scrum-project] [main] o.s.core.events.SpringDocAppInitializer  : SpringDoc /v3/api-docs endpoint is enabled by default. To disable it in production, set the property 'springdoc.api-docs.enabled=false'
+2026-03-08T17:42:29.433Z  WARN 17570 --- [scrum-project] [main] o.s.core.events.SpringDocAppInitializer  : SpringDoc /swagger-ui.html endpoint is enabled by default. To disable it in production, set the property 'springdoc.swagger-ui.enabled=false'
+2026-03-08T17:42:42.705Z  INFO 17570 --- [scrum-project] [SpringApplicationShutdownHook] o.s.boot.tomcat.GracefulShutdown         : Commencing graceful shutdown. Waiting for active requests to complete
+2026-03-08T17:42:42.710Z  INFO 17570 --- [scrum-project] [tomcat-shutdown] o.s.boot.tomcat.GracefulShutdown         : Graceful shutdown complete
+2026-03-08T17:42:42.718Z  INFO 17570 --- [scrum-project] [SpringApplicationShutdownHook] j.LocalContainerEntityManagerFactoryBean : Closing JPA EntityManagerFactory for persistence unit 'default'
+2026-03-08T17:42:42.722Z  INFO 17570 --- [scrum-project] [SpringApplicationShutdownHook] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Shutdown initiated...
+2026-03-08T17:42:42.726Z  INFO 17570 --- [scrum-project] [SpringApplicationShutdownHook] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Shutdown completed.
+2026-03-08T17:42:55.163Z  INFO 17929 --- [scrum-project] [main] o.e.s.ScrumProjectApplication            : Starting ScrumProjectApplication using Java 21.0.10 with PID 17929 (/home/rida/Documents/project-fullstack/scrum-project/target/classes started by rida in /home/rida/Documents/project-fullstack/scrum-project)
+2026-03-08T17:42:55.167Z DEBUG 17929 --- [scrum-project] [main] o.e.s.ScrumProjectApplication            : Running with Spring Boot v4.0.3, Spring v7.0.5
+2026-03-08T17:42:55.168Z  INFO 17929 --- [scrum-project] [main] o.e.s.ScrumProjectApplication            : No active profile set, falling back to 1 default profile: "default"
+2026-03-08T17:42:56.308Z  INFO 17929 --- [scrum-project] [main] .s.d.r.c.RepositoryConfigurationDelegate : Bootstrapping Spring Data JPA repositories in DEFAULT mode.
+2026-03-08T17:42:56.406Z  INFO 17929 --- [scrum-project] [main] .s.d.r.c.RepositoryConfigurationDelegate : Finished Spring Data repository scanning in 85 ms. Found 6 JPA repository interfaces.
+2026-03-08T17:42:57.176Z  INFO 17929 --- [scrum-project] [main] o.s.boot.tomcat.TomcatWebServer          : Tomcat initialized with port 8080 (http)
+2026-03-08T17:42:57.192Z  INFO 17929 --- [scrum-project] [main] o.apache.catalina.core.StandardService   : Starting service [Tomcat]
+2026-03-08T17:42:57.193Z  INFO 17929 --- [scrum-project] [main] o.apache.catalina.core.StandardEngine    : Starting Servlet engine: [Apache Tomcat/11.0.18]
+2026-03-08T17:42:57.242Z  INFO 17929 --- [scrum-project] [main] b.w.c.s.WebApplicationContextInitializer : Root WebApplicationContext: initialization completed in 2018 ms
+2026-03-08T17:42:57.526Z  INFO 17929 --- [scrum-project] [main] org.hibernate.orm.jpa                    : HHH008540: Processing PersistenceUnitInfo [name: default]
+2026-03-08T17:42:57.604Z  INFO 17929 --- [scrum-project] [main] org.hibernate.orm.core                   : HHH000001: Hibernate ORM core version 7.2.4.Final
+2026-03-08T17:42:58.182Z  INFO 17929 --- [scrum-project] [main] o.s.o.j.p.SpringPersistenceUnitInfo      : No LoadTimeWeaver setup: ignoring JPA class transformer
+2026-03-08T17:42:58.232Z  INFO 17929 --- [scrum-project] [main] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Starting...
+2026-03-08T17:42:58.448Z  INFO 17929 --- [scrum-project] [main] com.zaxxer.hikari.pool.HikariPool        : HikariPool-1 - Added connection com.mysql.cj.jdbc.ConnectionImpl@3adde4ea
+2026-03-08T17:42:58.451Z  INFO 17929 --- [scrum-project] [main] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Start completed.
+2026-03-08T17:42:58.546Z  INFO 17929 --- [scrum-project] [main] org.hibernate.orm.connections.pooling    : HHH10001005: Database info:
+	Database JDBC URL [jdbc:mysql://localhost:3306/scrum_db?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC&createDatabaseIfNotExist=true]
+	Database driver: MySQL Connector/J
+	Database dialect: MySQLDialect
+	Database version: 8.4.8
+	Default catalog/schema: scrum_db/undefined
+	Autocommit mode: undefined/unknown
+	Isolation level: REPEATABLE_READ [default REPEATABLE_READ]
+	JDBC fetch size: none
+	Pool: DataSourceConnectionProvider
+	Minimum pool size: undefined/unknown
+	Maximum pool size: undefined/unknown
+2026-03-08T17:42:59.926Z  INFO 17929 --- [scrum-project] [main] org.hibernate.orm.core                   : HHH000489: No JTA platform available (set 'hibernate.transaction.jta.platform' to enable JTA platform integration)
+2026-03-08T17:43:01.276Z  INFO 17929 --- [scrum-project] [main] j.LocalContainerEntityManagerFactoryBean : Initialized JPA EntityManagerFactory for persistence unit 'default'
+2026-03-08T17:43:01.506Z  INFO 17929 --- [scrum-project] [main] o.s.d.j.r.query.QueryEnhancerFactories   : Hibernate is in classpath; If applicable, HQL parser will be used.
+2026-03-08T17:43:02.270Z  WARN 17929 --- [scrum-project] [main] JpaBaseConfiguration$JpaWebConfiguration : spring.jpa.open-in-view is enabled by default. Therefore, database queries may be performed during view rendering. Explicitly configure spring.jpa.open-in-view to disable this warning
+2026-03-08T17:43:03.154Z  INFO 17929 --- [scrum-project] [main] o.s.boot.tomcat.TomcatWebServer          : Tomcat started on port 8080 (http) with context path '/'
+2026-03-08T17:43:03.163Z  INFO 17929 --- [scrum-project] [main] o.e.s.ScrumProjectApplication            : Started ScrumProjectApplication in 8.608 seconds (process running for 9.504)
+2026-03-08T17:43:03.169Z  WARN 17929 --- [scrum-project] [main] o.s.core.events.SpringDocAppInitializer  : SpringDoc /v3/api-docs endpoint is enabled by default. To disable it in production, set the property 'springdoc.api-docs.enabled=false'
+2026-03-08T17:43:03.170Z  WARN 17929 --- [scrum-project] [main] o.s.core.events.SpringDocAppInitializer  : SpringDoc /swagger-ui.html endpoint is enabled by default. To disable it in production, set the property 'springdoc.swagger-ui.enabled=false'
+2026-03-08T17:43:07.255Z  INFO 17929 --- [scrum-project] [SpringApplicationShutdownHook] o.s.boot.tomcat.GracefulShutdown         : Commencing graceful shutdown. Waiting for active requests to complete
+2026-03-08T17:43:07.259Z  INFO 17929 --- [scrum-project] [tomcat-shutdown] o.s.boot.tomcat.GracefulShutdown         : Graceful shutdown complete
+2026-03-08T17:43:07.268Z  INFO 17929 --- [scrum-project] [SpringApplicationShutdownHook] j.LocalContainerEntityManagerFactoryBean : Closing JPA EntityManagerFactory for persistence unit 'default'
+2026-03-08T17:43:07.272Z  INFO 17929 --- [scrum-project] [SpringApplicationShutdownHook] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Shutdown initiated...
+2026-03-08T17:43:07.287Z  INFO 17929 --- [scrum-project] [SpringApplicationShutdownHook] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Shutdown completed.
+2026-03-08T17:43:54.690Z  INFO 18375 --- [scrum-project] [main] o.e.s.ScrumProjectApplication            : Starting ScrumProjectApplication using Java 21.0.10 with PID 18375 (/home/rida/Documents/project-fullstack/scrum-project/target/classes started by rida in /home/rida/Documents/project-fullstack/scrum-project)
+2026-03-08T17:43:54.693Z DEBUG 18375 --- [scrum-project] [main] o.e.s.ScrumProjectApplication            : Running with Spring Boot v4.0.3, Spring v7.0.5
+2026-03-08T17:43:54.694Z  INFO 18375 --- [scrum-project] [main] o.e.s.ScrumProjectApplication            : No active profile set, falling back to 1 default profile: "default"
+2026-03-08T17:43:55.918Z  INFO 18375 --- [scrum-project] [main] .s.d.r.c.RepositoryConfigurationDelegate : Bootstrapping Spring Data JPA repositories in DEFAULT mode.
+2026-03-08T17:43:56.042Z  INFO 18375 --- [scrum-project] [main] .s.d.r.c.RepositoryConfigurationDelegate : Finished Spring Data repository scanning in 110 ms. Found 6 JPA repository interfaces.
+2026-03-08T17:43:56.858Z  INFO 18375 --- [scrum-project] [main] o.s.boot.tomcat.TomcatWebServer          : Tomcat initialized with port 8080 (http)
+2026-03-08T17:43:56.874Z  INFO 18375 --- [scrum-project] [main] o.apache.catalina.core.StandardService   : Starting service [Tomcat]
+2026-03-08T17:43:56.875Z  INFO 18375 --- [scrum-project] [main] o.apache.catalina.core.StandardEngine    : Starting Servlet engine: [Apache Tomcat/11.0.18]
+2026-03-08T17:43:56.925Z  INFO 18375 --- [scrum-project] [main] b.w.c.s.WebApplicationContextInitializer : Root WebApplicationContext: initialization completed in 2178 ms
+2026-03-08T17:43:57.195Z  INFO 18375 --- [scrum-project] [main] org.hibernate.orm.jpa                    : HHH008540: Processing PersistenceUnitInfo [name: default]
+2026-03-08T17:43:57.283Z  INFO 18375 --- [scrum-project] [main] org.hibernate.orm.core                   : HHH000001: Hibernate ORM core version 7.2.4.Final
+2026-03-08T17:43:57.870Z  INFO 18375 --- [scrum-project] [main] o.s.o.j.p.SpringPersistenceUnitInfo      : No LoadTimeWeaver setup: ignoring JPA class transformer
+2026-03-08T17:43:57.923Z  INFO 18375 --- [scrum-project] [main] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Starting...
+2026-03-08T17:43:58.150Z  INFO 18375 --- [scrum-project] [main] com.zaxxer.hikari.pool.HikariPool        : HikariPool-1 - Added connection com.mysql.cj.jdbc.ConnectionImpl@6c8e5ac4
+2026-03-08T17:43:58.153Z  INFO 18375 --- [scrum-project] [main] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Start completed.
+2026-03-08T17:43:58.309Z  INFO 18375 --- [scrum-project] [main] org.hibernate.orm.connections.pooling    : HHH10001005: Database info:
+	Database JDBC URL [jdbc:mysql://localhost:3306/scrum_db?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC&createDatabaseIfNotExist=true]
+	Database driver: MySQL Connector/J
+	Database dialect: MySQLDialect
+	Database version: 8.4.8
+	Default catalog/schema: scrum_db/undefined
+	Autocommit mode: undefined/unknown
+	Isolation level: REPEATABLE_READ [default REPEATABLE_READ]
+	JDBC fetch size: none
+	Pool: DataSourceConnectionProvider
+	Minimum pool size: undefined/unknown
+	Maximum pool size: undefined/unknown
+2026-03-08T17:44:00.212Z  INFO 18375 --- [scrum-project] [main] org.hibernate.orm.core                   : HHH000489: No JTA platform available (set 'hibernate.transaction.jta.platform' to enable JTA platform integration)
+2026-03-08T17:44:01.765Z  INFO 18375 --- [scrum-project] [main] j.LocalContainerEntityManagerFactoryBean : Initialized JPA EntityManagerFactory for persistence unit 'default'
+2026-03-08T17:44:02.038Z  INFO 18375 --- [scrum-project] [main] o.s.d.j.r.query.QueryEnhancerFactories   : Hibernate is in classpath; If applicable, HQL parser will be used.
+2026-03-08T17:44:03.070Z  WARN 18375 --- [scrum-project] [main] JpaBaseConfiguration$JpaWebConfiguration : spring.jpa.open-in-view is enabled by default. Therefore, database queries may be performed during view rendering. Explicitly configure spring.jpa.open-in-view to disable this warning
+2026-03-08T17:44:03.977Z  INFO 18375 --- [scrum-project] [main] o.s.boot.tomcat.TomcatWebServer          : Tomcat started on port 8080 (http) with context path '/'
+2026-03-08T17:44:03.987Z  INFO 18375 --- [scrum-project] [main] o.e.s.ScrumProjectApplication            : Started ScrumProjectApplication in 9.888 seconds (process running for 10.786)
+2026-03-08T17:44:03.994Z  WARN 18375 --- [scrum-project] [main] o.s.core.events.SpringDocAppInitializer  : SpringDoc /v3/api-docs endpoint is enabled by default. To disable it in production, set the property 'springdoc.api-docs.enabled=false'
+2026-03-08T17:44:03.994Z  WARN 18375 --- [scrum-project] [main] o.s.core.events.SpringDocAppInitializer  : SpringDoc /swagger-ui.html endpoint is enabled by default. To disable it in production, set the property 'springdoc.swagger-ui.enabled=false'
+2026-03-08T17:44:33.646Z  INFO 18375 --- [scrum-project] [http-nio-8080-exec-2] o.a.c.c.C.[Tomcat].[localhost].[/]       : Initializing Spring DispatcherServlet 'dispatcherServlet'
+2026-03-08T17:44:33.646Z  INFO 18375 --- [scrum-project] [http-nio-8080-exec-2] o.s.web.servlet.DispatcherServlet        : Initializing Servlet 'dispatcherServlet'
+2026-03-08T17:44:33.648Z  INFO 18375 --- [scrum-project] [http-nio-8080-exec-2] o.s.web.servlet.DispatcherServlet        : Completed initialization in 2 ms
+2026-03-08T17:44:33.955Z  INFO 18375 --- [scrum-project] [http-nio-8080-exec-2] o.e.scrumproject.aspect.LoggingAspect    : Entering: addProject
+2026-03-08T17:44:34.078Z  INFO 18375 --- [scrum-project] [http-nio-8080-exec-2] o.e.scrumproject.aspect.LoggingAspect    : Exiting: addProject | Execution time: 123 ms
+2026-03-08T17:44:48.266Z  INFO 18375 --- [scrum-project] [http-nio-8080-exec-3] o.e.scrumproject.aspect.LoggingAspect    : Entering: addUser
+2026-03-08T17:44:48.273Z  INFO 18375 --- [scrum-project] [http-nio-8080-exec-3] o.e.scrumproject.aspect.LoggingAspect    : Exiting: addUser | Execution time: 6 ms
+2026-03-08T17:45:46.451Z  INFO 18375 --- [scrum-project] [http-nio-8080-exec-6] o.e.scrumproject.aspect.LoggingAspect    : Entering: getAllProjects
+2026-03-08T17:45:46.708Z  INFO 18375 --- [scrum-project] [http-nio-8080-exec-6] o.e.scrumproject.aspect.LoggingAspect    : Exiting: getAllProjects | Execution time: 256 ms
+2026-03-08T17:50:41.598Z  INFO 18375 --- [scrum-project] [SpringApplicationShutdownHook] o.s.boot.tomcat.GracefulShutdown         : Commencing graceful shutdown. Waiting for active requests to complete
+2026-03-08T17:50:41.602Z  INFO 18375 --- [scrum-project] [tomcat-shutdown] o.s.boot.tomcat.GracefulShutdown         : Graceful shutdown complete
+2026-03-08T17:50:41.609Z  INFO 18375 --- [scrum-project] [SpringApplicationShutdownHook] j.LocalContainerEntityManagerFactoryBean : Closing JPA EntityManagerFactory for persistence unit 'default'
+2026-03-08T17:50:41.612Z  INFO 18375 --- [scrum-project] [SpringApplicationShutdownHook] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Shutdown initiated...
+2026-03-08T17:50:41.621Z  INFO 18375 --- [scrum-project] [SpringApplicationShutdownHook] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Shutdown completed.
+2026-03-08T17:58:30.020Z  INFO 23429 --- [scrum-project] [main] o.e.s.ScrumProjectApplication            : Starting ScrumProjectApplication using Java 21.0.10 with PID 23429 (/home/rida/Documents/project-fullstack/scrum-project/target/classes started by rida in /home/rida/Documents/project-fullstack/scrum-project)
+2026-03-08T17:58:30.023Z DEBUG 23429 --- [scrum-project] [main] o.e.s.ScrumProjectApplication            : Running with Spring Boot v4.0.3, Spring v7.0.5
+2026-03-08T17:58:30.024Z  INFO 23429 --- [scrum-project] [main] o.e.s.ScrumProjectApplication            : No active profile set, falling back to 1 default profile: "default"
+2026-03-08T17:58:31.125Z  INFO 23429 --- [scrum-project] [main] .s.d.r.c.RepositoryConfigurationDelegate : Bootstrapping Spring Data JPA repositories in DEFAULT mode.
+2026-03-08T17:58:31.217Z  INFO 23429 --- [scrum-project] [main] .s.d.r.c.RepositoryConfigurationDelegate : Finished Spring Data repository scanning in 79 ms. Found 6 JPA repository interfaces.
+2026-03-08T17:58:32.027Z  INFO 23429 --- [scrum-project] [main] o.s.boot.tomcat.TomcatWebServer          : Tomcat initialized with port 8080 (http)
+2026-03-08T17:58:32.044Z  INFO 23429 --- [scrum-project] [main] o.apache.catalina.core.StandardService   : Starting service [Tomcat]
+2026-03-08T17:58:32.044Z  INFO 23429 --- [scrum-project] [main] o.apache.catalina.core.StandardEngine    : Starting Servlet engine: [Apache Tomcat/11.0.18]
+2026-03-08T17:58:32.098Z  INFO 23429 --- [scrum-project] [main] b.w.c.s.WebApplicationContextInitializer : Root WebApplicationContext: initialization completed in 2015 ms
+2026-03-08T17:58:32.368Z  INFO 23429 --- [scrum-project] [main] org.hibernate.orm.jpa                    : HHH008540: Processing PersistenceUnitInfo [name: default]
+2026-03-08T17:58:32.442Z  INFO 23429 --- [scrum-project] [main] org.hibernate.orm.core                   : HHH000001: Hibernate ORM core version 7.2.4.Final
+2026-03-08T17:58:33.013Z  INFO 23429 --- [scrum-project] [main] o.s.o.j.p.SpringPersistenceUnitInfo      : No LoadTimeWeaver setup: ignoring JPA class transformer
+2026-03-08T17:58:33.049Z  INFO 23429 --- [scrum-project] [main] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Starting...
+2026-03-08T17:58:33.250Z  INFO 23429 --- [scrum-project] [main] com.zaxxer.hikari.pool.HikariPool        : HikariPool-1 - Added connection com.mysql.cj.jdbc.ConnectionImpl@7cbe3a05
+2026-03-08T17:58:33.253Z  INFO 23429 --- [scrum-project] [main] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Start completed.
+2026-03-08T17:58:33.353Z  INFO 23429 --- [scrum-project] [main] org.hibernate.orm.connections.pooling    : HHH10001005: Database info:
+	Database JDBC URL [jdbc:mysql://localhost:3306/scrum_db?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC&createDatabaseIfNotExist=true]
+	Database driver: MySQL Connector/J
+	Database dialect: MySQLDialect
+	Database version: 8.4.8
+	Default catalog/schema: scrum_db/undefined
+	Autocommit mode: undefined/unknown
+	Isolation level: REPEATABLE_READ [default REPEATABLE_READ]
+	JDBC fetch size: none
+	Pool: DataSourceConnectionProvider
+	Minimum pool size: undefined/unknown
+	Maximum pool size: undefined/unknown
+2026-03-08T17:58:34.699Z  INFO 23429 --- [scrum-project] [main] org.hibernate.orm.core                   : HHH000489: No JTA platform available (set 'hibernate.transaction.jta.platform' to enable JTA platform integration)
+2026-03-08T17:58:36.025Z  INFO 23429 --- [scrum-project] [main] j.LocalContainerEntityManagerFactoryBean : Initialized JPA EntityManagerFactory for persistence unit 'default'
+2026-03-08T17:58:36.277Z  INFO 23429 --- [scrum-project] [main] o.s.d.j.r.query.QueryEnhancerFactories   : Hibernate is in classpath; If applicable, HQL parser will be used.
+2026-03-08T17:58:37.045Z  WARN 23429 --- [scrum-project] [main] JpaBaseConfiguration$JpaWebConfiguration : spring.jpa.open-in-view is enabled by default. Therefore, database queries may be performed during view rendering. Explicitly configure spring.jpa.open-in-view to disable this warning
+2026-03-08T17:58:37.879Z  INFO 23429 --- [scrum-project] [main] o.s.boot.tomcat.TomcatWebServer          : Tomcat started on port 8080 (http) with context path '/'
+2026-03-08T17:58:37.889Z  INFO 23429 --- [scrum-project] [main] o.e.s.ScrumProjectApplication            : Started ScrumProjectApplication in 8.425 seconds (process running for 9.389)
+2026-03-08T17:58:37.893Z  WARN 23429 --- [scrum-project] [main] o.s.core.events.SpringDocAppInitializer  : SpringDoc /v3/api-docs endpoint is enabled by default. To disable it in production, set the property 'springdoc.api-docs.enabled=false'
+2026-03-08T17:58:37.893Z  WARN 23429 --- [scrum-project] [main] o.s.core.events.SpringDocAppInitializer  : SpringDoc /swagger-ui.html endpoint is enabled by default. To disable it in production, set the property 'springdoc.swagger-ui.enabled=false'
+2026-03-08T17:58:43.800Z  INFO 23429 --- [scrum-project] [SpringApplicationShutdownHook] o.s.boot.tomcat.GracefulShutdown         : Commencing graceful shutdown. Waiting for active requests to complete
+2026-03-08T17:58:43.803Z  INFO 23429 --- [scrum-project] [tomcat-shutdown] o.s.boot.tomcat.GracefulShutdown         : Graceful shutdown complete
+2026-03-08T17:58:43.812Z  INFO 23429 --- [scrum-project] [SpringApplicationShutdownHook] j.LocalContainerEntityManagerFactoryBean : Closing JPA EntityManagerFactory for persistence unit 'default'
+2026-03-08T17:58:43.816Z  INFO 23429 --- [scrum-project] [SpringApplicationShutdownHook] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Shutdown initiated...
+2026-03-08T17:58:43.826Z  INFO 23429 --- [scrum-project] [SpringApplicationShutdownHook] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Shutdown completed.
+2026-03-08T17:59:11.496Z  INFO 23823 --- [scrum-project] [main] o.e.s.ScrumProjectApplication            : Starting ScrumProjectApplication using Java 21.0.10 with PID 23823 (/home/rida/Documents/project-fullstack/scrum-project/target/classes started by rida in /home/rida/Documents/project-fullstack/scrum-project)
+2026-03-08T17:59:11.499Z DEBUG 23823 --- [scrum-project] [main] o.e.s.ScrumProjectApplication            : Running with Spring Boot v4.0.3, Spring v7.0.5
+2026-03-08T17:59:11.501Z  INFO 23823 --- [scrum-project] [main] o.e.s.ScrumProjectApplication            : No active profile set, falling back to 1 default profile: "default"
+2026-03-08T17:59:12.542Z  INFO 23823 --- [scrum-project] [main] .s.d.r.c.RepositoryConfigurationDelegate : Bootstrapping Spring Data JPA repositories in DEFAULT mode.
+2026-03-08T17:59:12.632Z  INFO 23823 --- [scrum-project] [main] .s.d.r.c.RepositoryConfigurationDelegate : Finished Spring Data repository scanning in 79 ms. Found 6 JPA repository interfaces.
+2026-03-08T17:59:13.385Z  INFO 23823 --- [scrum-project] [main] o.s.boot.tomcat.TomcatWebServer          : Tomcat initialized with port 8080 (http)
+2026-03-08T17:59:13.402Z  INFO 23823 --- [scrum-project] [main] o.apache.catalina.core.StandardService   : Starting service [Tomcat]
+2026-03-08T17:59:13.403Z  INFO 23823 --- [scrum-project] [main] o.apache.catalina.core.StandardEngine    : Starting Servlet engine: [Apache Tomcat/11.0.18]
+2026-03-08T17:59:13.454Z  INFO 23823 --- [scrum-project] [main] b.w.c.s.WebApplicationContextInitializer : Root WebApplicationContext: initialization completed in 1890 ms
+2026-03-08T17:59:13.703Z  INFO 23823 --- [scrum-project] [main] org.hibernate.orm.jpa                    : HHH008540: Processing PersistenceUnitInfo [name: default]
+2026-03-08T17:59:13.769Z  INFO 23823 --- [scrum-project] [main] org.hibernate.orm.core                   : HHH000001: Hibernate ORM core version 7.2.4.Final
+2026-03-08T17:59:14.291Z  INFO 23823 --- [scrum-project] [main] o.s.o.j.p.SpringPersistenceUnitInfo      : No LoadTimeWeaver setup: ignoring JPA class transformer
+2026-03-08T17:59:14.332Z  INFO 23823 --- [scrum-project] [main] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Starting...
+2026-03-08T17:59:14.541Z  INFO 23823 --- [scrum-project] [main] com.zaxxer.hikari.pool.HikariPool        : HikariPool-1 - Added connection com.mysql.cj.jdbc.ConnectionImpl@5ac646b3
+2026-03-08T17:59:14.543Z  INFO 23823 --- [scrum-project] [main] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Start completed.
+2026-03-08T17:59:14.652Z  INFO 23823 --- [scrum-project] [main] org.hibernate.orm.connections.pooling    : HHH10001005: Database info:
+	Database JDBC URL [jdbc:mysql://localhost:3306/scrum_db?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC&createDatabaseIfNotExist=true]
+	Database driver: MySQL Connector/J
+	Database dialect: MySQLDialect
+	Database version: 8.4.8
+	Default catalog/schema: scrum_db/undefined
+	Autocommit mode: undefined/unknown
+	Isolation level: REPEATABLE_READ [default REPEATABLE_READ]
+	JDBC fetch size: none
+	Pool: DataSourceConnectionProvider
+	Minimum pool size: undefined/unknown
+	Maximum pool size: undefined/unknown
+2026-03-08T17:59:15.964Z  INFO 23823 --- [scrum-project] [main] org.hibernate.orm.core                   : HHH000489: No JTA platform available (set 'hibernate.transaction.jta.platform' to enable JTA platform integration)
+2026-03-08T17:59:16.070Z  INFO 23823 --- [scrum-project] [main] j.LocalContainerEntityManagerFactoryBean : Initialized JPA EntityManagerFactory for persistence unit 'default'
+2026-03-08T17:59:16.252Z  INFO 23823 --- [scrum-project] [main] o.s.d.j.r.query.QueryEnhancerFactories   : Hibernate is in classpath; If applicable, HQL parser will be used.
+2026-03-08T17:59:16.992Z  WARN 23823 --- [scrum-project] [main] JpaBaseConfiguration$JpaWebConfiguration : spring.jpa.open-in-view is enabled by default. Therefore, database queries may be performed during view rendering. Explicitly configure spring.jpa.open-in-view to disable this warning
+2026-03-08T17:59:17.793Z  INFO 23823 --- [scrum-project] [main] o.s.boot.tomcat.TomcatWebServer          : Tomcat started on port 8080 (http) with context path '/'
+2026-03-08T17:59:17.803Z  INFO 23823 --- [scrum-project] [main] o.e.s.ScrumProjectApplication            : Started ScrumProjectApplication in 6.883 seconds (process running for 7.718)
+2026-03-08T17:59:17.807Z  WARN 23823 --- [scrum-project] [main] o.s.core.events.SpringDocAppInitializer  : SpringDoc /v3/api-docs endpoint is enabled by default. To disable it in production, set the property 'springdoc.api-docs.enabled=false'
+2026-03-08T17:59:17.807Z  WARN 23823 --- [scrum-project] [main] o.s.core.events.SpringDocAppInitializer  : SpringDoc /swagger-ui.html endpoint is enabled by default. To disable it in production, set the property 'springdoc.swagger-ui.enabled=false'
+2026-03-08T17:59:29.180Z  INFO 23823 --- [scrum-project] [http-nio-8080-exec-1] o.a.c.c.C.[Tomcat].[localhost].[/]       : Initializing Spring DispatcherServlet 'dispatcherServlet'
+2026-03-08T17:59:29.181Z  INFO 23823 --- [scrum-project] [http-nio-8080-exec-1] o.s.web.servlet.DispatcherServlet        : Initializing Servlet 'dispatcherServlet'
+2026-03-08T17:59:29.183Z  INFO 23823 --- [scrum-project] [http-nio-8080-exec-1] o.s.web.servlet.DispatcherServlet        : Completed initialization in 1 ms
+2026-03-08T17:59:29.503Z  INFO 23823 --- [scrum-project] [http-nio-8080-exec-1] o.e.scrumproject.aspect.LoggingAspect    : Entering: addProject
+2026-03-08T17:59:29.604Z  INFO 23823 --- [scrum-project] [http-nio-8080-exec-1] o.e.scrumproject.aspect.LoggingAspect    : Exiting: addProject | Execution time: 100 ms
+2026-03-08T17:59:35.151Z  INFO 23823 --- [scrum-project] [http-nio-8080-exec-3] o.e.scrumproject.aspect.LoggingAspect    : Entering: addUser
+2026-03-08T17:59:35.159Z  INFO 23823 --- [scrum-project] [http-nio-8080-exec-3] o.e.scrumproject.aspect.LoggingAspect    : Exiting: addUser | Execution time: 8 ms
+2026-03-08T18:02:56.096Z  INFO 23823 --- [scrum-project] [SpringApplicationShutdownHook] o.s.boot.tomcat.GracefulShutdown         : Commencing graceful shutdown. Waiting for active requests to complete
+2026-03-08T18:02:56.100Z  INFO 23823 --- [scrum-project] [tomcat-shutdown] o.s.boot.tomcat.GracefulShutdown         : Graceful shutdown complete
+2026-03-08T18:02:56.107Z  INFO 23823 --- [scrum-project] [SpringApplicationShutdownHook] j.LocalContainerEntityManagerFactoryBean : Closing JPA EntityManagerFactory for persistence unit 'default'
+2026-03-08T18:02:56.110Z  INFO 23823 --- [scrum-project] [SpringApplicationShutdownHook] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Shutdown initiated...
+2026-03-08T18:02:56.120Z  INFO 23823 --- [scrum-project] [SpringApplicationShutdownHook] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Shutdown completed.
+2026-03-08T18:03:01.013Z  INFO 25285 --- [scrum-project] [main] o.e.s.ScrumProjectApplication            : Starting ScrumProjectApplication using Java 21.0.10 with PID 25285 (/home/rida/Documents/project-fullstack/scrum-project/target/classes started by rida in /home/rida/Documents/project-fullstack/scrum-project)
+2026-03-08T18:03:01.016Z DEBUG 25285 --- [scrum-project] [main] o.e.s.ScrumProjectApplication            : Running with Spring Boot v4.0.3, Spring v7.0.5
+2026-03-08T18:03:01.017Z  INFO 25285 --- [scrum-project] [main] o.e.s.ScrumProjectApplication            : No active profile set, falling back to 1 default profile: "default"
+2026-03-08T18:03:02.034Z  INFO 25285 --- [scrum-project] [main] .s.d.r.c.RepositoryConfigurationDelegate : Bootstrapping Spring Data JPA repositories in DEFAULT mode.
+2026-03-08T18:03:02.127Z  INFO 25285 --- [scrum-project] [main] .s.d.r.c.RepositoryConfigurationDelegate : Finished Spring Data repository scanning in 80 ms. Found 6 JPA repository interfaces.
+2026-03-08T18:03:02.905Z  INFO 25285 --- [scrum-project] [main] o.s.boot.tomcat.TomcatWebServer          : Tomcat initialized with port 8080 (http)
+2026-03-08T18:03:02.922Z  INFO 25285 --- [scrum-project] [main] o.apache.catalina.core.StandardService   : Starting service [Tomcat]
+2026-03-08T18:03:02.923Z  INFO 25285 --- [scrum-project] [main] o.apache.catalina.core.StandardEngine    : Starting Servlet engine: [Apache Tomcat/11.0.18]
+2026-03-08T18:03:02.974Z  INFO 25285 --- [scrum-project] [main] b.w.c.s.WebApplicationContextInitializer : Root WebApplicationContext: initialization completed in 1897 ms
+2026-03-08T18:03:03.220Z  INFO 25285 --- [scrum-project] [main] org.hibernate.orm.jpa                    : HHH008540: Processing PersistenceUnitInfo [name: default]
+2026-03-08T18:03:03.274Z  INFO 25285 --- [scrum-project] [main] org.hibernate.orm.core                   : HHH000001: Hibernate ORM core version 7.2.4.Final
+2026-03-08T18:03:03.788Z  INFO 25285 --- [scrum-project] [main] o.s.o.j.p.SpringPersistenceUnitInfo      : No LoadTimeWeaver setup: ignoring JPA class transformer
+2026-03-08T18:03:03.825Z  INFO 25285 --- [scrum-project] [main] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Starting...
+2026-03-08T18:03:04.009Z  INFO 25285 --- [scrum-project] [main] com.zaxxer.hikari.pool.HikariPool        : HikariPool-1 - Added connection com.mysql.cj.jdbc.ConnectionImpl@40b70f31
+2026-03-08T18:03:04.012Z  INFO 25285 --- [scrum-project] [main] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Start completed.
+2026-03-08T18:03:04.108Z  INFO 25285 --- [scrum-project] [main] org.hibernate.orm.connections.pooling    : HHH10001005: Database info:
+	Database JDBC URL [jdbc:mysql://localhost:3306/scrum_db?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC&createDatabaseIfNotExist=true]
+	Database driver: MySQL Connector/J
+	Database dialect: MySQLDialect
+	Database version: 8.4.8
+	Default catalog/schema: scrum_db/undefined
+	Autocommit mode: undefined/unknown
+	Isolation level: REPEATABLE_READ [default REPEATABLE_READ]
+	JDBC fetch size: none
+	Pool: DataSourceConnectionProvider
+	Minimum pool size: undefined/unknown
+	Maximum pool size: undefined/unknown
+2026-03-08T18:03:05.446Z  INFO 25285 --- [scrum-project] [main] org.hibernate.orm.core                   : HHH000489: No JTA platform available (set 'hibernate.transaction.jta.platform' to enable JTA platform integration)
+2026-03-08T18:03:05.553Z  INFO 25285 --- [scrum-project] [main] j.LocalContainerEntityManagerFactoryBean : Initialized JPA EntityManagerFactory for persistence unit 'default'
+2026-03-08T18:03:05.772Z  INFO 25285 --- [scrum-project] [main] o.s.d.j.r.query.QueryEnhancerFactories   : Hibernate is in classpath; If applicable, HQL parser will be used.
+2026-03-08T18:03:06.497Z  WARN 25285 --- [scrum-project] [main] JpaBaseConfiguration$JpaWebConfiguration : spring.jpa.open-in-view is enabled by default. Therefore, database queries may be performed during view rendering. Explicitly configure spring.jpa.open-in-view to disable this warning
+2026-03-08T18:03:07.350Z  INFO 25285 --- [scrum-project] [main] o.s.boot.tomcat.TomcatWebServer          : Tomcat started on port 8080 (http) with context path '/'
+2026-03-08T18:03:07.361Z  INFO 25285 --- [scrum-project] [main] o.e.s.ScrumProjectApplication            : Started ScrumProjectApplication in 6.919 seconds (process running for 7.73)
+2026-03-08T18:03:07.365Z  WARN 25285 --- [scrum-project] [main] o.s.core.events.SpringDocAppInitializer  : SpringDoc /v3/api-docs endpoint is enabled by default. To disable it in production, set the property 'springdoc.api-docs.enabled=false'
+2026-03-08T18:03:07.366Z  WARN 25285 --- [scrum-project] [main] o.s.core.events.SpringDocAppInitializer  : SpringDoc /swagger-ui.html endpoint is enabled by default. To disable it in production, set the property 'springdoc.swagger-ui.enabled=false'
+2026-03-08T18:03:14.126Z  INFO 25285 --- [scrum-project] [http-nio-8080-exec-2] o.a.c.c.C.[Tomcat].[localhost].[/]       : Initializing Spring DispatcherServlet 'dispatcherServlet'
+2026-03-08T18:03:14.127Z  INFO 25285 --- [scrum-project] [http-nio-8080-exec-2] o.s.web.servlet.DispatcherServlet        : Initializing Servlet 'dispatcherServlet'
+2026-03-08T18:03:14.129Z  INFO 25285 --- [scrum-project] [http-nio-8080-exec-2] o.s.web.servlet.DispatcherServlet        : Completed initialization in 2 ms
+2026-03-08T18:03:14.194Z  INFO 25285 --- [scrum-project] [http-nio-8080-exec-2] o.e.scrumproject.aspect.LoggingAspect    : Entering: getProductBacklog
+2026-03-08T18:03:14.788Z  INFO 25285 --- [scrum-project] [http-nio-8080-exec-2] o.e.scrumproject.aspect.LoggingAspect    : Exiting: getProductBacklog | Execution time: 593 ms
+2026-03-08T18:03:30.304Z  INFO 25285 --- [scrum-project] [http-nio-8080-exec-3] o.e.scrumproject.aspect.LoggingAspect    : Entering: createUserStory
+2026-03-08T18:03:30.355Z  INFO 25285 --- [scrum-project] [http-nio-8080-exec-3] o.e.scrumproject.aspect.LoggingAspect    : Exiting: createUserStory | Execution time: 51 ms
+2026-03-08T18:05:04.393Z  INFO 25285 --- [scrum-project] [http-nio-8080-exec-8] o.e.scrumproject.aspect.LoggingAspect    : Entering: createTask
+2026-03-08T18:05:04.415Z  INFO 25285 --- [scrum-project] [http-nio-8080-exec-8] o.e.scrumproject.aspect.LoggingAspect    : Exiting: createTask | Execution time: 22 ms
+2026-03-08T18:06:47.726Z  INFO 25285 --- [scrum-project] [http-nio-8080-exec-1] o.e.scrumproject.aspect.LoggingAspect    : Entering: createTask
+2026-03-08T18:06:47.736Z  INFO 25285 --- [scrum-project] [http-nio-8080-exec-1] o.e.scrumproject.aspect.LoggingAspect    : Exiting: createTask | Execution time: 10 ms
+2026-03-08T18:08:27.141Z  INFO 25285 --- [scrum-project] [http-nio-8080-exec-4] o.e.scrumproject.aspect.LoggingAspect    : Entering: getTasksByUserStoryId
+2026-03-08T18:08:27.167Z  INFO 25285 --- [scrum-project] [http-nio-8080-exec-4] o.e.scrumproject.aspect.LoggingAspect    : Exiting: getTasksByUserStoryId | Execution time: 25 ms
+2026-03-08T18:09:19.093Z  INFO 25285 --- [scrum-project] [http-nio-8080-exec-6] o.e.scrumproject.aspect.LoggingAspect    : Entering: getTaskById
+2026-03-08T18:09:19.108Z  INFO 25285 --- [scrum-project] [http-nio-8080-exec-6] o.e.scrumproject.aspect.LoggingAspect    : Exiting: getTaskById | Execution time: 14 ms
+2026-03-08T18:09:23.043Z  INFO 25285 --- [scrum-project] [http-nio-8080-exec-5] o.e.scrumproject.aspect.LoggingAspect    : Entering: getTaskById
+2026-03-08T18:09:23.055Z  INFO 25285 --- [scrum-project] [http-nio-8080-exec-5] o.e.scrumproject.aspect.LoggingAspect    : Exiting: getTaskById | Execution time: 11 ms
+2026-03-08T18:09:30.414Z  INFO 25285 --- [scrum-project] [http-nio-8080-exec-7] o.e.scrumproject.aspect.LoggingAspect    : Entering: getTaskById
+2026-03-08T18:09:30.424Z  INFO 25285 --- [scrum-project] [http-nio-8080-exec-7] o.e.scrumproject.aspect.LoggingAspect    : Exiting: getTaskById | Execution time: 10 ms
+2026-03-08T18:11:48.840Z  INFO 25285 --- [scrum-project] [http-nio-8080-exec-9] o.e.scrumproject.aspect.LoggingAspect    : Entering: updateTask
+2026-03-08T18:11:48.859Z  INFO 25285 --- [scrum-project] [http-nio-8080-exec-9] o.e.scrumproject.aspect.LoggingAspect    : Exiting: updateTask | Execution time: 18 ms
+2026-03-08T18:12:32.049Z  INFO 25285 --- [scrum-project] [http-nio-8080-exec-1] o.e.scrumproject.aspect.LoggingAspect    : Entering: deleteTask
+2026-03-08T18:12:32.066Z  INFO 25285 --- [scrum-project] [http-nio-8080-exec-1] o.e.scrumproject.aspect.LoggingAspect    : Exiting: deleteTask | Execution time: 17 ms
+2026-03-08T18:12:46.690Z  INFO 25285 --- [scrum-project] [SpringApplicationShutdownHook] o.s.boot.tomcat.GracefulShutdown         : Commencing graceful shutdown. Waiting for active requests to complete
+2026-03-08T18:12:46.694Z  INFO 25285 --- [scrum-project] [tomcat-shutdown] o.s.boot.tomcat.GracefulShutdown         : Graceful shutdown complete
+2026-03-08T18:12:46.701Z  INFO 25285 --- [scrum-project] [SpringApplicationShutdownHook] j.LocalContainerEntityManagerFactoryBean : Closing JPA EntityManagerFactory for persistence unit 'default'
+2026-03-08T18:12:46.704Z  INFO 25285 --- [scrum-project] [SpringApplicationShutdownHook] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Shutdown initiated...
+2026-03-08T18:12:46.712Z  INFO 25285 --- [scrum-project] [SpringApplicationShutdownHook] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Shutdown completed.

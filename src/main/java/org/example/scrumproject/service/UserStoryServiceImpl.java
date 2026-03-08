@@ -6,6 +6,7 @@ import org.example.scrumproject.dto.userstory.UserStoryResponseDto;
 import org.example.scrumproject.entity.Epic;
 import org.example.scrumproject.entity.ProductBacklog;
 import org.example.scrumproject.entity.UserStory;
+import org.example.scrumproject.enums.Status;
 import org.example.scrumproject.exception.EpicNotFoundException;
 import org.example.scrumproject.exception.ProductBacklogNotFoundException;
 import org.example.scrumproject.exception.UserStoryNotFoundException;
@@ -36,7 +37,7 @@ public class UserStoryServiceImpl implements UserStoryService {
         
         UserStory userStory = userStoryMapper.toEntity(dto);
         userStory.setProductBacklog(backlog);
-        userStory.setStatus(org.example.scrumproject.enums.Status.TODO);
+        userStory.setStatus(Status.TODO);
         
         if (dto.getEpicId() != null) {
             Epic epic = epicRepository.findById(dto.getEpicId())
