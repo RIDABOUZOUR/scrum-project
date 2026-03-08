@@ -14,4 +14,6 @@ public class UserStoryResponseDto {
     private String description;
     private Priority priority;
     private Status status;
+    private Long productBacklogId;
+    private Long epicId;
 }

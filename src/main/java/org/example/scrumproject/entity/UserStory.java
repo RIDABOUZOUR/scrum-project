@@ -1,16 +1,17 @@
 package org.example.scrumproject.entity;
 
 import jakarta.persistence.*;
-import lombok.Getter;
-import lombok.RequiredArgsConstructor;
-import lombok.Setter;
+import lombok.*;
 import org.example.scrumproject.enums.Priority;
 import org.example.scrumproject.enums.Status;
 
 import java.util.List;
 
 @Entity
-@Getter @Setter @RequiredArgsConstructor
+@Getter @Setter
+@Builder
+@AllArgsConstructor
+@NoArgsConstructor
 public class UserStory {
 
     @Id @GeneratedValue(strategy = GenerationType.IDENTITY)
