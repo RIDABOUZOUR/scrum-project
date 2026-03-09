@@ -20,4 +20,7 @@ public interface UserStoryMapper {
 
     @Mapping(target = "epic", ignore = true)
     void updateUserStoryFromDto(UserStoryRequestDto dto, @MappingTarget UserStory userStory);
+
+    @Mapping(target = "epicId", source = "epic.id")
+    UserStoryRequestDto toRequestDto(UserStory userStory);
 }

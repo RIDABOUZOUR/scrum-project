@@ -8,12 +8,9 @@ import org.example.scrumproject.entity.User;
 import org.example.scrumproject.entity.UserStory;
 import org.example.scrumproject.enums.Status;
 import org.example.scrumproject.exception.TaskNotFoundException;
-import org.example.scrumproject.exception.UserNotFoundException;
-import org.example.scrumproject.exception.UserStoryNotFoundException;
 import org.example.scrumproject.mapper.TaskMapper;
 import org.example.scrumproject.repository.TaskRepository;
-import org.example.scrumproject.repository.UserRepository;
-import org.example.scrumproject.repository.UserStoryRepository;
+import org.springframework.context.annotation.Lazy;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -25,9 +22,12 @@ import java.util.List;
 public class TaskServiceImpl implements TaskService {
 
     private final TaskRepository taskRepository;
-    private final UserStoryRepository userStoryRepository;
-    private final UserRepository userRepository;
+    private final UserStoryService userStoryService;
+    private final UserService userService;
     private final TaskMapper taskMapper;
+
+    @Lazy
+    private final TaskService self;
 
     @Override
     public TaskResponseDto createTask(Long projectId, Long userStoryId, TaskRequestDto dto) {
@@ -41,8 +41,7 @@ public class TaskServiceImpl implements TaskService {
         }
         
         if (dto.getAssignedUserId() != null) {
-            User user = userRepository.findById(dto.getAssignedUserId())
-                    .orElseThrow(() -> new UserNotFoundException("User not found with id: " + dto.getAssignedUserId()));
+            User user = userService.findEntityById(dto.getAssignedUserId());
             task.setAssignedUser(user);
         }
 
@@ -72,8 +71,7 @@ public class TaskServiceImpl implements TaskService {
         taskMapper.updateTaskFromDto(dto, task);
 
         if (dto.getAssignedUserId() != null) {
-            User user = userRepository.findById(dto.getAssignedUserId())
-                    .orElseThrow(() -> new UserNotFoundException("User not found with id: " + dto.getAssignedUserId()));
+            User user = userService.findEntityById(dto.getAssignedUserId());
             task.setAssignedUser(user);
         } else {
             task.setAssignedUser(null);
@@ -89,11 +87,10 @@ public class TaskServiceImpl implements TaskService {
     }
 
     private UserStory validateUserStoryInProject(Long projectId, Long userStoryId) {
-        UserStory userStory = userStoryRepository.findById(userStoryId)
-                .orElseThrow(() -> new UserStoryNotFoundException("User story not found with id: " + userStoryId));
+        UserStory userStory = userStoryService.findEntityById(userStoryId);
         
         if (!userStory.getProductBacklog().getProject().getId().equals(projectId)) {
-             throw new UserStoryNotFoundException("User story " + userStoryId + " does not belong to project " + projectId);
+             throw new org.example.scrumproject.exception.UserStoryNotFoundException("User story " + userStoryId + " does not belong to project " + projectId);
         }
         return userStory;
     }

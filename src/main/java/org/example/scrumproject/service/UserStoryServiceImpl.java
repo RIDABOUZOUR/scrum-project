@@ -7,14 +7,11 @@ import org.example.scrumproject.entity.Epic;
 import org.example.scrumproject.entity.ProductBacklog;
 import org.example.scrumproject.entity.UserStory;
 import org.example.scrumproject.enums.Status;
-import org.example.scrumproject.exception.EpicNotFoundException;
-import org.example.scrumproject.exception.ProductBacklogNotFoundException;
 import org.example.scrumproject.exception.UserStoryNotFoundException;
 import org.example.scrumproject.mapper.UserStoryMapper;
-import org.example.scrumproject.repository.EpicRepository;
-import org.example.scrumproject.repository.ProductBacklogRepository;
 import org.example.scrumproject.repository.UserStoryRepository;
 import org.example.scrumproject.dto.page.PageResponseDTO;
+import org.springframework.context.annotation.Lazy;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
@@ -26,22 +23,23 @@ import org.springframework.transaction.annotation.Transactional;
 public class UserStoryServiceImpl implements UserStoryService {
 
     private final UserStoryRepository userStoryRepository;
-    private final ProductBacklogRepository productBacklogRepository;
-    private final EpicRepository epicRepository;
+    private final ProductBacklogService productBacklogService;
+    private final EpicService epicService;
     private final UserStoryMapper userStoryMapper;
+
+    @Lazy
+    private final UserStoryService self;
 
     @Override
     public UserStoryResponseDto createUserStory(Long projectId, UserStoryRequestDto dto) {
-        ProductBacklog backlog = productBacklogRepository.findByProjectId(projectId)
-                .orElseThrow(() -> new ProductBacklogNotFoundException("Product Backlog not found for project id: " + projectId));
+        ProductBacklog backlog = productBacklogService.findEntityByProjectId(projectId);
         
         UserStory userStory = userStoryMapper.toEntity(dto);
         userStory.setProductBacklog(backlog);
         userStory.setStatus(Status.TODO);
         
         if (dto.getEpicId() != null) {
-            Epic epic = epicRepository.findById(dto.getEpicId())
-                    .orElseThrow(() -> new EpicNotFoundException("Epic not found with id: " + dto.getEpicId()));
+            Epic epic = epicService.findEntityById(dto.getEpicId());
             userStory.setEpic(epic);
         }
         
@@ -49,30 +47,25 @@ public class UserStoryServiceImpl implements UserStoryService {
     }
 
     @Override
+    @Transactional(readOnly = true)
     public UserStoryResponseDto getUserStory(Long id) {
-        UserStory userStory = userStoryRepository.findById(id)
-                .orElseThrow(() -> new UserStoryNotFoundException("User Story not found with id: " + id));
-        return userStoryMapper.toResponseDto(userStory);
+        return userStoryMapper.toResponseDto(self.findEntityById(id));
     }
 
     @Override
     public void deleteUserStory(Long id) {
-        if (!userStoryRepository.existsById(id)) {
-            throw new UserStoryNotFoundException("User Story not found with id: " + id);
-        }
-        userStoryRepository.deleteById(id);
+        UserStory userStory = self.findEntityById(id);
+        userStoryRepository.delete(userStory);
     }
 
     @Override
     public UserStoryResponseDto updateUserStory(Long id, UserStoryRequestDto dto) {
-        UserStory userStory = userStoryRepository.findById(id)
-                .orElseThrow(() -> new UserStoryNotFoundException("User Story not found with id: " + id));
+        UserStory userStory = self.findEntityById(id);
         
         userStoryMapper.updateUserStoryFromDto(dto, userStory);
         
         if (dto.getEpicId() != null) {
-            Epic epic = epicRepository.findById(dto.getEpicId())
-                    .orElseThrow(() -> new EpicNotFoundException("Epic not found with id: " + dto.getEpicId()));
+            Epic epic = epicService.findEntityById(dto.getEpicId());
             userStory.setEpic(epic);
         } else {
             userStory.setEpic(null);
@@ -82,6 +75,7 @@ public class UserStoryServiceImpl implements UserStoryService {
     }
 
     @Override
+    @Transactional(readOnly = true)
     public PageResponseDTO<UserStoryResponseDto> getAllUserStoriesByProject(Long projectId, Pageable pageable) {
         Page<UserStory> page = userStoryRepository.findAllByProductBacklogProjectId(projectId, pageable);
         PageResponseDTO<UserStoryResponseDto> response = new PageResponseDTO<>();
@@ -93,5 +87,12 @@ public class UserStoryServiceImpl implements UserStoryService {
         response.setTotalElements(page.getTotalElements());
         response.setTotalPages(page.getTotalPages());
         return response;
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public org.example.scrumproject.entity.UserStory findEntityById(Long id) {
+        return userStoryRepository.findById(id)
+                .orElseThrow(() -> new UserStoryNotFoundException("User Story not found with id: " + id));
     }
 }

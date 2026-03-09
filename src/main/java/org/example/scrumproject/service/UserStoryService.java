@@ -11,4 +11,5 @@ public interface UserStoryService {
     void deleteUserStory(Long id);
     UserStoryResponseDto updateUserStory(Long id, UserStoryRequestDto dto);
     PageResponseDTO<UserStoryResponseDto> getAllUserStoriesByProject(Long projectId, Pageable pageable);
+    org.example.scrumproject.entity.UserStory findEntityById(Long id);
 }

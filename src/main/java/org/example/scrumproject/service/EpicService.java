@@ -11,4 +11,5 @@ public interface EpicService {
     EpicDetailsDto getEpic(Long id);
     void deleteEpic(Long id);
     PageResponseDTO<EpicResponseDto> getAllEpicsByProject(Long projectId, Pageable pageable);
+    org.example.scrumproject.entity.Epic findEntityById(Long id);
 }

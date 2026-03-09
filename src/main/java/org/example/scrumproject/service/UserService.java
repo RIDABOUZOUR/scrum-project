@@ -12,4 +12,5 @@ public interface UserService {
     UserResponseDto updateUser(Long id, UserRequestDto dto);
     PageResponseDTO<UserResponseDto> getAllUsers(Pageable pageable);
     UserDetailsDto getUser(Long id);
+    org.example.scrumproject.entity.User findEntityById(Long id);
 }

@@ -8,12 +8,11 @@ import org.example.scrumproject.entity.Epic;
 import org.example.scrumproject.entity.ProductBacklog;
 import org.example.scrumproject.entity.UserStory;
 import org.example.scrumproject.exception.EpicNotFoundException;
-import org.example.scrumproject.exception.ProductBacklogNotFoundException;
 import org.example.scrumproject.mapper.EpicMapper;
 import org.example.scrumproject.repository.EpicRepository;
-import org.example.scrumproject.repository.ProductBacklogRepository;
 import org.example.scrumproject.repository.UserStoryRepository;
 import org.example.scrumproject.dto.page.PageResponseDTO;
+import org.springframework.context.annotation.Lazy;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
@@ -27,14 +26,16 @@ import java.util.List;
 public class EpicServiceImpl implements EpicService {
 
     private final EpicRepository epicRepository;
-    private final ProductBacklogRepository productBacklogRepository;
+    private final ProductBacklogService productBacklogService;
     private final UserStoryRepository userStoryRepository;
     private final EpicMapper epicMapper;
 
+    @Lazy
+    private final EpicService self;
+
     @Override
     public EpicResponseDto createEpic(Long projectId, EpicRequestDto dto) {
-        ProductBacklog backlog = productBacklogRepository.findByProjectId(projectId)
-                .orElseThrow(() -> new ProductBacklogNotFoundException("Product Backlog not found for project id: " + projectId));
+        ProductBacklog backlog = productBacklogService.findEntityByProjectId(projectId);
         
         Epic epic = epicMapper.toEntity(dto);
         epic.setProductBacklog(backlog);
@@ -43,16 +44,14 @@ public class EpicServiceImpl implements EpicService {
     }
 
     @Override
+    @Transactional(readOnly = true)
     public EpicDetailsDto getEpic(Long id) {
-        Epic epic = epicRepository.findById(id)
-                .orElseThrow(() -> new EpicNotFoundException("Epic not found with id: " + id));
-        return epicMapper.toDetailsDto(epic);
+        return epicMapper.toDetailsDto(self.findEntityById(id));
     }
 
     @Override
     public void deleteEpic(Long id) {
-        Epic epic = epicRepository.findById(id)
-                .orElseThrow(() -> new EpicNotFoundException("Epic not found with id: " + id));
+        Epic epic = self.findEntityById(id);
         
         // Dissociate user stories from this epic before deleting the epic
         List<UserStory> userStories = userStoryRepository.findAllByEpicId(id);
@@ -65,6 +64,7 @@ public class EpicServiceImpl implements EpicService {
     }
 
     @Override
+    @Transactional(readOnly = true)
     public PageResponseDTO<EpicResponseDto> getAllEpicsByProject(Long projectId, Pageable pageable) {
         Page<Epic> page = epicRepository.findAllByProductBacklogProjectId(projectId, pageable);
         PageResponseDTO<EpicResponseDto> response = new PageResponseDTO<>();
@@ -76,5 +76,12 @@ public class EpicServiceImpl implements EpicService {
         response.setTotalElements(page.getTotalElements());
         response.setTotalPages(page.getTotalPages());
         return response;
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public org.example.scrumproject.entity.Epic findEntityById(Long id) {
+        return epicRepository.findById(id)
+                .orElseThrow(() -> new EpicNotFoundException("Epic not found with id: " + id));
     }
 }

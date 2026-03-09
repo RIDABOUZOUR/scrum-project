@@ -9,6 +9,7 @@ import org.example.scrumproject.entity.User;
 import org.example.scrumproject.exception.UserNotFoundException;
 import org.example.scrumproject.mapper.UserMapper;
 import org.example.scrumproject.repository.UserRepository;
+import org.springframework.context.annotation.Lazy;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
@@ -20,6 +21,9 @@ import org.springframework.transaction.annotation.Transactional;
 public class UserServiceImp implements UserService {
     private final UserRepository userRepository;
     private final UserMapper mapper;
+
+    @Lazy
+    private final UserService self;
 
     @Override
     public UserResponseDto addUser(UserRequestDto userRequestDto) {
@@ -45,6 +49,7 @@ public class UserServiceImp implements UserService {
     }
 
     @Override
+    @Transactional(readOnly = true)
     public PageResponseDTO<UserResponseDto> getAllUsers(Pageable pageable) {
         Page<User> page = userRepository.findAll(pageable);
         PageResponseDTO<UserResponseDto> response = new PageResponseDTO<>();
@@ -61,9 +66,15 @@ public class UserServiceImp implements UserService {
     }
 
     @Override
+    @Transactional(readOnly = true)
     public UserDetailsDto getUser(Long id) {
-        User user = userRepository.findById(id)
+        return mapper.toUserDetailsDto(self.findEntityById(id));
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public org.example.scrumproject.entity.User findEntityById(Long id) {
+        return userRepository.findById(id)
                 .orElseThrow(() -> new UserNotFoundException("User not found with id: " + id));
-        return mapper.toUserDetailsDto(user);
     }
 }

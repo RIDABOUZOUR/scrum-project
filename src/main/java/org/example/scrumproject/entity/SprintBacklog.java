@@ -1,21 +1,22 @@
 package org.example.scrumproject.entity;
 
 import jakarta.persistence.*;
-import lombok.Getter;
-import lombok.RequiredArgsConstructor;
-import lombok.Setter;
+import lombok.*;
 
 import java.util.List;
 
 @Entity
 @Getter
 @Setter
-@RequiredArgsConstructor
+@Builder
+@AllArgsConstructor
+@NoArgsConstructor
 public class SprintBacklog {
     @Id @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
     @OneToMany(mappedBy = "sprintBacklog")
-    private List<UserStory> userStories;
+    @Builder.Default
+    private List<UserStory> userStories = new java.util.ArrayList<>();
     @OneToOne
     @JoinColumn(name = "sprint_id", nullable = false, unique = true)
     private Sprint sprint;

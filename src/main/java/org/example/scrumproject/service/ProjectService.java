@@ -4,7 +4,7 @@ import org.example.scrumproject.dto.page.PageResponseDTO;
 import org.example.scrumproject.dto.project.ProjectDetailsDto;
 import org.example.scrumproject.dto.project.ProjectRequestDTO;
 import org.example.scrumproject.dto.project.ProjectResponseDto;
-import org.springframework.data.domain.Page;
+import org.example.scrumproject.entity.Project;
 import org.springframework.data.domain.Pageable;
 
 public interface ProjectService {
@@ -13,5 +13,5 @@ public interface ProjectService {
         ProjectResponseDto updateProject(Long id, ProjectRequestDTO dto);
         PageResponseDTO<ProjectResponseDto> getAllProjects(Pageable pageable);
         ProjectDetailsDto getProject(Long id);
-
+        Project findEntityById(Long id);
 }
