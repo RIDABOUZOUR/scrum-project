@@ -11,6 +11,7 @@ print_header() {
     echo -e "\n\e[1;34m>>> $1 <<<\e[0m"
 }
 
+
 # Helper function to extract ID from JSON response
 extract_id() {
     echo $1 | grep -oP '"id":\s*\K\d+' | head -n 1
