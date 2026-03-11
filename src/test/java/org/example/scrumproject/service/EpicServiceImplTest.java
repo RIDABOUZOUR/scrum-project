@@ -7,7 +7,6 @@ import org.example.scrumproject.entity.Epic;
 import org.example.scrumproject.entity.ProductBacklog;
 import org.example.scrumproject.mapper.EpicMapper;
 import org.example.scrumproject.repository.EpicRepository;
-import org.example.scrumproject.repository.ProductBacklogRepository;
 import org.example.scrumproject.repository.UserStoryRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -16,7 +15,6 @@ import org.mockito.Mock;
 import org.mockito.MockitoAnnotations;
 
 import java.util.Collections;
-import java.util.Optional;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
@@ -27,11 +25,13 @@ class EpicServiceImplTest {
     @Mock
     private EpicRepository epicRepository;
     @Mock
-    private ProductBacklogRepository productBacklogRepository;
+    private ProductBacklogService productBacklogService;
     @Mock
     private UserStoryRepository userStoryRepository;
     @Mock
     private EpicMapper epicMapper;
+    @Mock
+    private EpicService self;
 
     @InjectMocks
     private EpicServiceImpl epicService;
@@ -55,12 +55,13 @@ class EpicServiceImplTest {
 
         requestDto = EpicRequestDto.builder().title("Test Epic").build();
         responseDto = EpicResponseDto.builder().id(epicId).title("Test Epic").productBacklogId(1L).build();
-        detailsDto = EpicDetailsDto.builder().id(epicId).title("Test Epic").productBacklogId(1L).userStories(Collections.emptyList()).build();
+        detailsDto = EpicDetailsDto.builder().id(epicId).title("Test Epic").productBacklogId(1L)
+                .userStories(Collections.emptyList()).build();
     }
 
     @Test
     void testCreateEpic() {
-        when(productBacklogRepository.findByProjectId(projectId)).thenReturn(Optional.of(backlog));
+        when(productBacklogService.findEntityByProjectId(projectId)).thenReturn(backlog);
         when(epicMapper.toEntity(requestDto)).thenReturn(epic);
         when(epicRepository.save(any(Epic.class))).thenReturn(epic);
         when(epicMapper.toResponseDto(epic)).thenReturn(responseDto);
@@ -74,7 +75,7 @@ class EpicServiceImplTest {
 
     @Test
     void testGetEpic() {
-        when(epicRepository.findById(epicId)).thenReturn(Optional.of(epic));
+        when(self.findEntityById(epicId)).thenReturn(epic);
         when(epicMapper.toDetailsDto(epic)).thenReturn(detailsDto);
 
         EpicDetailsDto result = epicService.getEpic(epicId);
@@ -85,7 +86,7 @@ class EpicServiceImplTest {
 
     @Test
     void testDeleteEpic() {
-        when(epicRepository.findById(epicId)).thenReturn(Optional.of(epic));
+        when(self.findEntityById(epicId)).thenReturn(epic);
         when(userStoryRepository.findAllByEpicId(epicId)).thenReturn(Collections.emptyList());
 
         epicService.deleteEpic(epicId);

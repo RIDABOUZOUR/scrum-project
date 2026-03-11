@@ -17,5 +17,6 @@ public class SprintResponseDto {
     private LocalDate endDate;
     private SprintStatus status;
     private Long projectId;
-    private SprintBacklogResponseDto sprintBacklog;
+    private Long sprintBacklogId;
+   // private SprintBacklogResponseDto sprintBacklog;
 }

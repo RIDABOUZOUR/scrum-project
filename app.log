@@ -1,0 +1,320 @@
+[INFO] Scanning for projects...
+[INFO] 
+[INFO] ---------------------< org.example:scrum-project >----------------------
+[INFO] Building scrum-project 0.0.1-SNAPSHOT
+[INFO]   from pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] >>> spring-boot:4.0.3:run (default-cli) > test-compile @ scrum-project >>>
+[INFO] 
+[INFO] --- resources:3.3.1:resources (default-resources) @ scrum-project ---
+[INFO] Copying 1 resource from src/main/resources to target/classes
+[INFO] Copying 0 resource from src/main/resources to target/classes
+[INFO] 
+[INFO] --- compiler:3.11.0:compile (default-compile) @ scrum-project ---
+[INFO] Nothing to compile - all classes are up to date
+[INFO] 
+[INFO] --- resources:3.3.1:testResources (default-testResources) @ scrum-project ---
+[INFO] skip non existing resourceDirectory /home/rida/Documents/project-fullstack/scrum-project/src/test/resources
+[INFO] 
+[INFO] --- compiler:3.11.0:testCompile (default-testCompile) @ scrum-project ---
+[INFO] Nothing to compile - all classes are up to date
+[INFO] 
+[INFO] <<< spring-boot:4.0.3:run (default-cli) < test-compile @ scrum-project <<<
+[INFO] 
+[INFO] 
+[INFO] --- spring-boot:4.0.3:run (default-cli) @ scrum-project ---
+Downloading from central: https://repo.maven.apache.org/maven2/org/springframework/boot/spring-boot-buildpack-platform/4.0.3/spring-boot-buildpack-platform-4.0.3.jar
+Progress (1): 0.9/330 kBProgress (1): 2.3/330 kBProgress (1): 3.4/330 kBProgress (1): 4.7/330 kBProgress (1): 6.1/330 kBProgress (1): 7.5/330 kBProgress (1): 8.8/330 kBProgress (1): 10/330 kB Progress (1): 12/330 kBProgress (1): 13/330 kBProgress (1): 14/330 kBProgress (1): 16/330 kBProgress (1): 17/330 kBProgress (1): 18/330 kBProgress (1): 20/330 kBProgress (1): 21/330 kBProgress (1): 23/330 kBProgress (1): 24/330 kBProgress (1): 25/330 kBProgress (1): 27/330 kBProgress (1): 28/330 kBProgress (1): 29/330 kBProgress (1): 31/330 kBProgress (1): 32/330 kBProgress (1): 33/330 kBProgress (1): 35/330 kBProgress (1): 36/330 kBProgress (1): 38/330 kBProgress (1): 39/330 kBProgress (1): 40/330 kBProgress (1): 42/330 kBProgress (1): 43/330 kBProgress (1): 44/330 kBProgress (1): 46/330 kBProgress (1): 47/330 kBProgress (1): 49/330 kBProgress (1): 50/330 kBProgress (1): 51/330 kBProgress (1): 53/330 kBProgress (1): 54/330 kBProgress (1): 55/330 kBProgress (1): 60/330 kBProgress (1): 64/330 kBProgress (1): 68/330 kBProgress (1): 69/330 kBProgress (1): 73/330 kBProgress (1): 77/330 kBProgress (1): 82/330 kBProgress (1): 86/330 kBProgress (1): 90/330 kBProgress (1): 94/330 kBProgress (1): 99/330 kBProgress (1): 103/330 kBProgress (1): 107/330 kBProgress (1): 111/330 kBProgress (1): 115/330 kBProgress (1): 120/330 kBProgress (1): 124/330 kBProgress (1): 128/330 kBProgress (1): 132/330 kBProgress (1): 137/330 kBProgress (1): 141/330 kBProgress (1): 145/330 kBProgress (1): 149/330 kBProgress (1): 153/330 kBProgress (1): 158/330 kBProgress (1): 162/330 kBProgress (1): 166/330 kBProgress (1): 170/330 kBProgress (1): 175/330 kBProgress (1): 179/330 kBProgress (1): 183/330 kBProgress (1): 187/330 kBProgress (1): 192/330 kBProgress (1): 196/330 kBProgress (1): 200/330 kBProgress (1): 204/330 kBProgress (1): 208/330 kBProgress (1): 213/330 kBProgress (1): 217/330 kBProgress (1): 221/330 kBProgress (1): 238/330 kBProgress (1): 254/330 kBProgress (1): 270/330 kBProgress (1): 287/330 kBProgress (1): 303/330 kBProgress (1): 319/330 kBProgress (1): 330 kB                        Downloaded from central: https://repo.maven.apache.org/maven2/org/springframework/boot/spring-boot-buildpack-platform/4.0.3/spring-boot-buildpack-platform-4.0.3.jar (330 kB at 350 kB/s)
+Downloading from central: https://repo.maven.apache.org/maven2/org/apache/httpcomponents/client5/httpclient5/5.5.2/httpclient5-5.5.2.jar
+Downloading from central: https://repo.maven.apache.org/maven2/org/springframework/boot/spring-boot-loader-tools/4.0.3/spring-boot-loader-tools-4.0.3.jar
+Progress (1): 7.7/340 kBProgress (1): 16/340 kB Progress (1): 25/340 kBProgress (1): 41/340 kBProgress (1): 57/340 kBProgress (1): 74/340 kBProgress (1): 90/340 kBProgress (1): 106/340 kBProgress (1): 123/340 kBProgress (1): 139/340 kBProgress (1): 156/340 kBProgress (1): 172/340 kBProgress (1): 188/340 kBProgress (1): 205/340 kBProgress (1): 221/340 kBProgress (1): 238/340 kBProgress (1): 254/340 kBProgress (1): 270/340 kBProgress (1): 287/340 kBProgress (1): 303/340 kBProgress (1): 319/340 kBProgress (1): 336/340 kBProgress (1): 340 kB                        Downloaded from central: https://repo.maven.apache.org/maven2/org/springframework/boot/spring-boot-loader-tools/4.0.3/spring-boot-loader-tools-4.0.3.jar (340 kB at 2.9 MB/s)
+Progress (1): 0.9/961 kBProgress (1): 2.3/961 kBProgress (1): 3.6/961 kBProgress (1): 5.0/961 kBProgress (1): 6.4/961 kBProgress (1): 7.7/961 kBProgress (1): 9.1/961 kBProgress (1): 10/961 kB Progress (1): 12/961 kBProgress (1): 13/961 kBProgress (1): 15/961 kBProgress (1): 16/961 kBProgress (1): 17/961 kBProgress (1): 19/961 kBProgress (1): 20/961 kBProgress (1): 21/961 kBProgress (1): 23/961 kBProgress (1): 24/961 kBProgress (1): 26/961 kBProgress (1): 27/961 kBProgress (1): 28/961 kBProgress (1): 29/961 kBProgress (1): 30/961 kBProgress (1): 31/961 kBProgress (1): 33/961 kBProgress (1): 34/961 kBProgress (1): 36/961 kBProgress (1): 37/961 kBProgress (1): 38/961 kBProgress (1): 40/961 kBProgress (1): 41/961 kBProgress (1): 42/961 kBProgress (1): 44/961 kBProgress (1): 45/961 kBProgress (1): 46/961 kBProgress (1): 48/961 kBProgress (1): 49/961 kBProgress (1): 51/961 kBProgress (1): 52/961 kBProgress (1): 53/961 kBProgress (1): 55/961 kBProgress (1): 59/961 kBProgress (1): 63/961 kBProgress (1): 67/961 kBProgress (1): 72/961 kBProgress (1): 76/961 kBProgress (1): 80/961 kBProgress (1): 84/961 kBProgress (1): 89/961 kBProgress (1): 93/961 kBProgress (1): 97/961 kBProgress (1): 101/961 kBProgress (1): 105/961 kBProgress (1): 110/961 kBProgress (1): 114/961 kBProgress (1): 118/961 kBProgress (1): 122/961 kBProgress (1): 127/961 kBProgress (1): 131/961 kBProgress (1): 135/961 kBProgress (1): 139/961 kBProgress (1): 143/961 kBProgress (1): 148/961 kBProgress (1): 152/961 kBProgress (1): 156/961 kBProgress (1): 160/961 kBProgress (1): 164/961 kBProgress (1): 168/961 kBProgress (1): 172/961 kBProgress (1): 177/961 kBProgress (1): 181/961 kBProgress (1): 185/961 kBProgress (1): 189/961 kBProgress (1): 194/961 kBProgress (1): 198/961 kBProgress (1): 202/961 kBProgress (1): 206/961 kBProgress (1): 210/961 kBProgress (1): 215/961 kBProgress (1): 219/961 kBProgress (1): 223/961 kBProgress (1): 240/961 kBProgress (1): 256/961 kBProgress (1): 272/961 kBProgress (1): 289/961 kBProgress (1): 291/961 kBProgress (1): 307/961 kBProgress (1): 324/961 kBProgress (1): 340/961 kBProgress (1): 356/961 kBProgress (1): 373/961 kBProgress (1): 389/961 kBProgress (1): 406/961 kBProgress (1): 422/961 kBProgress (1): 438/961 kBProgress (1): 455/961 kBProgress (1): 471/961 kBProgress (1): 487/961 kBProgress (1): 504/961 kBProgress (1): 520/961 kBProgress (1): 537/961 kBProgress (1): 553/961 kBProgress (1): 569/961 kBProgress (1): 586/961 kBProgress (1): 602/961 kBProgress (1): 618/961 kBProgress (1): 635/961 kBProgress (1): 651/961 kBProgress (1): 668/961 kBProgress (1): 684/961 kBProgress (1): 700/961 kBProgress (1): 717/961 kBProgress (1): 733/961 kBProgress (1): 750/961 kBProgress (1): 766/961 kBProgress (1): 782/961 kBProgress (1): 799/961 kBProgress (1): 815/961 kBProgress (1): 831/961 kBProgress (1): 848/961 kBProgress (1): 864/961 kBProgress (1): 881/961 kBProgress (1): 897/961 kBProgress (1): 913/961 kBProgress (1): 930/961 kBProgress (1): 946/961 kBProgress (1): 961 kB                        Downloaded from central: https://repo.maven.apache.org/maven2/org/apache/httpcomponents/client5/httpclient5/5.5.2/httpclient5-5.5.2.jar (961 kB at 2.5 MB/s)
+[INFO] Attaching agents: []
+
+  .   ____          _            __ _ _
+ /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
+( ( )\___ | '_ | '_| | '_ \/ _` | \ \ \ \
+ \\/  ___)| |_)| | | | | || (_| |  ) ) ) )
+  '  |____| .__|_| |_|_| |_\__, | / / / /
+ =========|_|==============|___/=/_/_/_/
+
+ :: Spring Boot ::                (v4.0.3)
+
+2026-03-11T08:31:04.252Z  INFO 209906 --- [scrum-project] [           main] o.e.s.ScrumProjectApplication            : Starting ScrumProjectApplication using Java 21.0.10 with PID 209906 (/home/rida/Documents/project-fullstack/scrum-project/target/classes started by rida in /home/rida/Documents/project-fullstack/scrum-project)
+2026-03-11T08:31:04.256Z DEBUG 209906 --- [scrum-project] [           main] o.e.s.ScrumProjectApplication            : Running with Spring Boot v4.0.3, Spring v7.0.5
+2026-03-11T08:31:04.257Z  INFO 209906 --- [scrum-project] [           main] o.e.s.ScrumProjectApplication            : No active profile set, falling back to 1 default profile: "default"
+2026-03-11T08:31:05.412Z  INFO 209906 --- [scrum-project] [           main] .s.d.r.c.RepositoryConfigurationDelegate : Bootstrapping Spring Data JPA repositories in DEFAULT mode.
+2026-03-11T08:31:05.516Z  INFO 209906 --- [scrum-project] [           main] .s.d.r.c.RepositoryConfigurationDelegate : Finished Spring Data repository scanning in 93 ms. Found 9 JPA repository interfaces.
+2026-03-11T08:31:06.296Z  INFO 209906 --- [scrum-project] [           main] o.s.boot.tomcat.TomcatWebServer          : Tomcat initialized with port 8080 (http)
+2026-03-11T08:31:06.316Z  INFO 209906 --- [scrum-project] [           main] o.apache.catalina.core.StandardService   : Starting service [Tomcat]
+2026-03-11T08:31:06.317Z  INFO 209906 --- [scrum-project] [           main] o.apache.catalina.core.StandardEngine    : Starting Servlet engine: [Apache Tomcat/11.0.18]
+2026-03-11T08:31:06.398Z  INFO 209906 --- [scrum-project] [           main] b.w.c.s.WebApplicationContextInitializer : Root WebApplicationContext: initialization completed in 2079 ms
+2026-03-11T08:31:06.662Z  INFO 209906 --- [scrum-project] [           main] org.hibernate.orm.jpa                    : HHH008540: Processing PersistenceUnitInfo [name: default]
+2026-03-11T08:31:06.719Z  INFO 209906 --- [scrum-project] [           main] org.hibernate.orm.core                   : HHH000001: Hibernate ORM core version 7.2.4.Final
+2026-03-11T08:31:07.248Z  INFO 209906 --- [scrum-project] [           main] o.s.o.j.p.SpringPersistenceUnitInfo      : No LoadTimeWeaver setup: ignoring JPA class transformer
+2026-03-11T08:31:07.285Z  INFO 209906 --- [scrum-project] [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Starting...
+2026-03-11T08:31:07.493Z  INFO 209906 --- [scrum-project] [           main] com.zaxxer.hikari.pool.HikariPool        : HikariPool-1 - Added connection com.mysql.cj.jdbc.ConnectionImpl@508f4bb5
+2026-03-11T08:31:07.496Z  INFO 209906 --- [scrum-project] [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Start completed.
+2026-03-11T08:31:07.602Z  INFO 209906 --- [scrum-project] [           main] org.hibernate.orm.connections.pooling    : HHH10001005: Database info:
+	Database JDBC URL [jdbc:mysql://localhost:3306/scrum_db?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC&createDatabaseIfNotExist=true]
+	Database driver: MySQL Connector/J
+	Database dialect: MySQLDialect
+	Database version: 8.4.8
+	Default catalog/schema: scrum_db/undefined
+	Autocommit mode: undefined/unknown
+	Isolation level: REPEATABLE_READ [default REPEATABLE_READ]
+	JDBC fetch size: none
+	Pool: DataSourceConnectionProvider
+	Minimum pool size: undefined/unknown
+	Maximum pool size: undefined/unknown
+2026-03-11T08:31:08.947Z  INFO 209906 --- [scrum-project] [           main] org.hibernate.orm.core                   : HHH000489: No JTA platform available (set 'hibernate.transaction.jta.platform' to enable JTA platform integration)
+Hibernate: 
+    alter table epic 
+       drop 
+       foreign key FKehttdgv3180j1dq2t3nr3tdi5
+Hibernate: 
+    alter table product_backlog 
+       drop 
+       foreign key FK8te7njlciii03h4j39osge1lx
+Hibernate: 
+    alter table project_membership_roles 
+       drop 
+       foreign key FKtfkg91mkkhlf5ogkckwou8ilc
+Hibernate: 
+    alter table project_membership 
+       drop 
+       foreign key FK6nerxrll628ug1mvgpt2spgpk
+Hibernate: 
+    alter table project_membership 
+       drop 
+       foreign key FK45km3w99643qk3o4cqom1q38t
+Hibernate: 
+    alter table sprint 
+       drop 
+       foreign key FKerwve0blrvfhqm1coxo69f0xr
+Hibernate: 
+    alter table sprint_backlog 
+       drop 
+       foreign key FKdr123p9gl28pxi6bgb663rdbm
+Hibernate: 
+    alter table task 
+       drop 
+       foreign key FKoc64witx9tu41jkguqaeernus
+Hibernate: 
+    alter table task 
+       drop 
+       foreign key FKlso25fkuj3mijovbxi6md7c39
+Hibernate: 
+    alter table user_story 
+       drop 
+       foreign key FKd7pdcvsqyka7y7i6usss5awcy
+Hibernate: 
+    alter table user_story 
+       drop 
+       foreign key FK55tw4mg9cpnj1e85xp29g4lfr
+Hibernate: 
+    alter table user_story 
+       drop 
+       foreign key FK99byy67y83hivmrqtb55w77cf
+Hibernate: 
+    drop table if exists epic
+Hibernate: 
+    drop table if exists product_backlog
+Hibernate: 
+    drop table if exists project
+Hibernate: 
+    drop table if exists project_membership_roles
+Hibernate: 
+    drop table if exists project_membership
+Hibernate: 
+    drop table if exists sprint
+Hibernate: 
+    drop table if exists sprint_backlog
+Hibernate: 
+    drop table if exists task
+Hibernate: 
+    drop table if exists user
+Hibernate: 
+    drop table if exists user_story
+Hibernate: 
+    create table epic (
+        id bigint not null auto_increment,
+        product_backlog_id bigint not null,
+        title varchar(255),
+        primary key (id)
+    ) engine=InnoDB
+Hibernate: 
+    create table product_backlog (
+        id bigint not null auto_increment,
+        project_id bigint not null,
+        primary key (id)
+    ) engine=InnoDB
+Hibernate: 
+    create table project (
+        end_date date,
+        start_date date,
+        id bigint not null auto_increment,
+        description varchar(255),
+        name varchar(255),
+        primary key (id)
+    ) engine=InnoDB
+Hibernate: 
+    create table project_membership_roles (
+        membership_id bigint not null,
+        role enum ('DEVELOPER','PRODUCT_OWNER','SCRUM_MASTER')
+    ) engine=InnoDB
+Hibernate: 
+    create table project_membership (
+        id bigint not null auto_increment,
+        project_id bigint not null,
+        user_id bigint not null,
+        primary key (id)
+    ) engine=InnoDB
+Hibernate: 
+    create table sprint (
+        end_date date,
+        start_date date,
+        id bigint not null auto_increment,
+        project_id bigint not null,
+        goal varchar(255),
+        status enum ('ACTIVE','COMPLETED','PLANNED'),
+        primary key (id)
+    ) engine=InnoDB
+Hibernate: 
+    create table sprint_backlog (
+        id bigint not null auto_increment,
+        sprint_id bigint not null,
+        primary key (id)
+    ) engine=InnoDB
+Hibernate: 
+    create table task (
+        assigned_user_id bigint,
+        id bigint not null auto_increment,
+        user_story_id bigint not null,
+        description varchar(255),
+        status enum ('DONE','IN_PROGRESS','TODO'),
+        primary key (id)
+    ) engine=InnoDB
+Hibernate: 
+    create table user (
+        id bigint not null auto_increment,
+        email varchar(255),
+        password varchar(255),
+        username varchar(255),
+        primary key (id)
+    ) engine=InnoDB
+Hibernate: 
+    create table user_story (
+        priority tinyint check ((priority between 0 and 3)),
+        status tinyint check ((status between 0 and 2)),
+        epic_id bigint,
+        id bigint not null auto_increment,
+        product_backlog_id bigint,
+        sprint_backlog_id bigint,
+        description varchar(255),
+        primary key (id)
+    ) engine=InnoDB
+Hibernate: 
+    alter table product_backlog 
+       add constraint UKkns07m3mqw87uv9j6sr5bvadd unique (project_id)
+Hibernate: 
+    alter table sprint_backlog 
+       add constraint UK1l9u5tpin326dck1409jb8yqk unique (sprint_id)
+Hibernate: 
+    alter table epic 
+       add constraint FKehttdgv3180j1dq2t3nr3tdi5 
+       foreign key (product_backlog_id) 
+       references product_backlog (id)
+Hibernate: 
+    alter table product_backlog 
+       add constraint FK8te7njlciii03h4j39osge1lx 
+       foreign key (project_id) 
+       references project (id)
+Hibernate: 
+    alter table project_membership_roles 
+       add constraint FKtfkg91mkkhlf5ogkckwou8ilc 
+       foreign key (membership_id) 
+       references project_membership (id)
+Hibernate: 
+    alter table project_membership 
+       add constraint FK6nerxrll628ug1mvgpt2spgpk 
+       foreign key (project_id) 
+       references project (id)
+Hibernate: 
+    alter table project_membership 
+       add constraint FK45km3w99643qk3o4cqom1q38t 
+       foreign key (user_id) 
+       references user (id)
+Hibernate: 
+    alter table sprint 
+       add constraint FKerwve0blrvfhqm1coxo69f0xr 
+       foreign key (project_id) 
+       references project (id)
+Hibernate: 
+    alter table sprint_backlog 
+       add constraint FKdr123p9gl28pxi6bgb663rdbm 
+       foreign key (sprint_id) 
+       references sprint (id)
+Hibernate: 
+    alter table task 
+       add constraint FKoc64witx9tu41jkguqaeernus 
+       foreign key (assigned_user_id) 
+       references user (id)
+Hibernate: 
+    alter table task 
+       add constraint FKlso25fkuj3mijovbxi6md7c39 
+       foreign key (user_story_id) 
+       references user_story (id)
+Hibernate: 
+    alter table user_story 
+       add constraint FKd7pdcvsqyka7y7i6usss5awcy 
+       foreign key (epic_id) 
+       references epic (id)
+Hibernate: 
+    alter table user_story 
+       add constraint FK55tw4mg9cpnj1e85xp29g4lfr 
+       foreign key (product_backlog_id) 
+       references product_backlog (id)
+Hibernate: 
+    alter table user_story 
+       add constraint FK99byy67y83hivmrqtb55w77cf 
+       foreign key (sprint_backlog_id) 
+       references sprint_backlog (id)
+2026-03-11T08:31:10.531Z  INFO 209906 --- [scrum-project] [           main] j.LocalContainerEntityManagerFactoryBean : Initialized JPA EntityManagerFactory for persistence unit 'default'
+2026-03-11T08:31:10.727Z  INFO 209906 --- [scrum-project] [           main] o.s.d.j.r.query.QueryEnhancerFactories   : Hibernate is in classpath; If applicable, HQL parser will be used.
+2026-03-11T08:31:11.664Z  WARN 209906 --- [scrum-project] [           main] JpaBaseConfiguration$JpaWebConfiguration : spring.jpa.open-in-view is enabled by default. Therefore, database queries may be performed during view rendering. Explicitly configure spring.jpa.open-in-view to disable this warning
+2026-03-11T08:31:12.444Z  WARN 209906 --- [scrum-project] [           main] ConfigServletWebServerApplicationContext : Exception encountered during context initialization - cancelling refresh attempt: org.springframework.context.ApplicationContextException: Failed to start bean 'webServerStartStop'
+2026-03-11T08:31:12.448Z  INFO 209906 --- [scrum-project] [           main] j.LocalContainerEntityManagerFactoryBean : Closing JPA EntityManagerFactory for persistence unit 'default'
+2026-03-11T08:31:12.451Z  INFO 209906 --- [scrum-project] [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Shutdown initiated...
+2026-03-11T08:31:12.462Z  INFO 209906 --- [scrum-project] [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Shutdown completed.
+2026-03-11T08:31:12.475Z  INFO 209906 --- [scrum-project] [           main] .s.b.a.l.ConditionEvaluationReportLogger : 
+
+Error starting ApplicationContext. To display the condition evaluation report re-run your application with 'debug' enabled.
+2026-03-11T08:31:12.491Z ERROR 209906 --- [scrum-project] [           main] o.s.b.d.LoggingFailureAnalysisReporter   : 
+
+***************************
+APPLICATION FAILED TO START
+***************************
+
+Description:
+
+Web server failed to start. Port 8080 was already in use.
+
+Action:
+
+Identify and stop the process that's listening on port 8080 or configure this application to listen on another port.
+
+[INFO] ------------------------------------------------------------------------
+[INFO] BUILD FAILURE
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  14.148 s
+[INFO] Finished at: 2026-03-11T08:31:12Z
+[INFO] ------------------------------------------------------------------------
+[ERROR] Failed to execute goal org.springframework.boot:spring-boot-maven-plugin:4.0.3:run (default-cli) on project scrum-project: Process terminated with exit code: 1 -> [Help 1]
+[ERROR] 
+[ERROR] To see the full stack trace of the errors, re-run Maven with the -e switch.
+[ERROR] Re-run Maven using the -X switch to enable full debug logging.
+[ERROR] 
+[ERROR] For more information about the errors and possible solutions, please read the following articles:
+[ERROR] [Help 1] http://cwiki.apache.org/confluence/display/MAVEN/MojoExecutionException

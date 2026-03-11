@@ -39,13 +39,6 @@ public class SprintController {
         return ResponseEntity.ok(sprintService.completeSprint(sprintId));
     }
 
-    @PostMapping("/{sprintId}/stories/{storyId}")
-    public ResponseEntity<SprintResponseDto> addStoryToSprint(
-            @PathVariable("projectId") Long projectId,
-            @PathVariable("sprintId") Long sprintId,
-            @PathVariable("storyId") Long storyId) {
-        return ResponseEntity.ok(sprintService.addStoryToSprint(sprintId, storyId));
-    }
 
     @GetMapping("/{sprintId}")
     public ResponseEntity<SprintResponseDto> getSprint(

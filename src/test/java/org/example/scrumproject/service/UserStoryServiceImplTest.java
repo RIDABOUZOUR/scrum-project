@@ -8,8 +8,6 @@ import org.example.scrumproject.entity.UserStory;
 import org.example.scrumproject.enums.Priority;
 import org.example.scrumproject.enums.Status;
 import org.example.scrumproject.mapper.UserStoryMapper;
-import org.example.scrumproject.repository.EpicRepository;
-import org.example.scrumproject.repository.ProductBacklogRepository;
 import org.example.scrumproject.repository.UserStoryRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -28,11 +26,13 @@ class UserStoryServiceImplTest {
     @Mock
     private UserStoryRepository userStoryRepository;
     @Mock
-    private ProductBacklogRepository productBacklogRepository;
+    private ProductBacklogService productBacklogService;
     @Mock
-    private EpicRepository epicRepository;
+    private EpicService epicService;
     @Mock
     private UserStoryMapper userStoryMapper;
+    @Mock
+    private UserStoryService self;
 
     @InjectMocks
     private UserStoryServiceImpl userStoryService;
@@ -73,7 +73,7 @@ class UserStoryServiceImplTest {
 
     @Test
     void testCreateUserStory() {
-        when(productBacklogRepository.findByProjectId(projectId)).thenReturn(Optional.of(backlog));
+        when(productBacklogService.findEntityByProjectId(projectId)).thenReturn(backlog);
         when(userStoryMapper.toEntity(requestDto)).thenReturn(userStory);
         when(userStoryRepository.save(any(UserStory.class))).thenReturn(userStory);
         when(userStoryMapper.toResponseDto(userStory)).thenReturn(responseDto);
@@ -90,15 +90,15 @@ class UserStoryServiceImplTest {
         Epic epic = Epic.builder().id(epicId).build();
         requestDto.setEpicId(epicId);
 
-        when(userStoryRepository.findById(usId)).thenReturn(Optional.of(userStory));
-        when(epicRepository.findById(epicId)).thenReturn(Optional.of(epic));
+        when(self.findEntityById(usId)).thenReturn(userStory);
+        when(epicService.findEntityById(epicId)).thenReturn(epic);
         when(userStoryRepository.save(any(UserStory.class))).thenReturn(userStory);
         when(userStoryMapper.toResponseDto(userStory)).thenReturn(responseDto);
 
         UserStoryResponseDto result = userStoryService.updateUserStory(usId, requestDto);
 
         assertThat(result).isNotNull();
-        verify(epicRepository).findById(epicId);
+        verify(epicService).findEntityById(epicId);
         verify(userStoryRepository).save(userStory);
     }
 }

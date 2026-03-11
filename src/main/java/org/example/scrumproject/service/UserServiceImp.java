@@ -33,16 +33,19 @@ public class UserServiceImp implements UserService {
 
     @Override
     public void deleteUser(Long id) {
-        if (!userRepository.existsById(id)) {
-            throw new UserNotFoundException("User not found with id: " + id);
+        User user = self.findEntityById(id);
+        
+        // Unassign tasks to prevent foreign key constraint violations
+        if (user.getTasks() != null) {
+            user.getTasks().forEach(task -> task.setAssignedUser(null));
         }
-        userRepository.deleteById(id);
+        
+        userRepository.delete(user);
     }
 
     @Override
     public UserResponseDto updateUser(Long id, UserRequestDto dto) {
-        User user = userRepository.findById(id)
-                .orElseThrow(() -> new UserNotFoundException("User not found with id: " + id));
+        User user = self.findEntityById(id);
         mapper.updateUserFromDto(dto, user);
         User savedUser = userRepository.save(user);
         return mapper.toResponseDto(savedUser);

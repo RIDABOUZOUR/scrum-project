@@ -22,6 +22,8 @@ public class ProjectServiceImp implements ProjectService {
     private final ProjectRepository projectRepository;
     private final ProjectMapper mapper;
     private final ProductBacklogService productBacklogService;
+    private final org.example.scrumproject.repository.UserRepository userRepository;
+    private final org.example.scrumproject.repository.ProjectMembershipRepository projectMembershipRepository;
 
     @Lazy
     private final ProjectService self;
@@ -34,6 +36,24 @@ public class ProjectServiceImp implements ProjectService {
         productBacklogService.createProductBacklog(savedProject);
         
         return mapper.toResponseDto(savedProject);
+    }
+
+    @Override
+    public void addMemberToProject(Long projectId, org.example.scrumproject.dto.membership.AddMemberRequestDto request) {
+        Project project = self.findEntityById(projectId);
+        org.example.scrumproject.entity.User user = userRepository.findById(request.getUserId())
+                .orElseThrow(() -> new org.example.scrumproject.exception.UserNotFoundException("User not found with id: " + request.getUserId()));
+
+        org.example.scrumproject.entity.ProjectMembership membership = projectMembershipRepository
+                .findByProjectIdAndUserId(projectId, request.getUserId())
+                .orElse(org.example.scrumproject.entity.ProjectMembership.builder()
+                        .project(project)
+                        .user(user)
+                        .roles(new java.util.HashSet<>())
+                        .build());
+
+        membership.getRoles().addAll(request.getRoles());
+        projectMembershipRepository.save(membership);
     }
 
     @Override

@@ -30,7 +30,7 @@ public class Project {
             orphanRemoval = true)
     private List<Sprint> sprints;
 
-    @ManyToMany(mappedBy = "projects")
-    private List<User> members;
+    @OneToMany(mappedBy = "project", cascade = CascadeType.ALL, orphanRemoval = true)
+    private List<ProjectMembership> memberships;
 
 }

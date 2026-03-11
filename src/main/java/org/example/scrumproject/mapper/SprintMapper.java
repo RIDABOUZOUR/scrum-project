@@ -18,6 +18,7 @@ public interface SprintMapper {
     Sprint toEntity(SprintRequestDto dto);
 
     @Mapping(target = "projectId", source = "project.id")
+    @Mapping(target = "sprintBacklogId", source = "sprintBacklog.id")
     SprintResponseDto toResponseDto(Sprint sprint);
 
     SprintBacklogResponseDto toBacklogResponseDto(SprintBacklog backlog);

@@ -12,8 +12,6 @@ import org.example.scrumproject.exception.TaskNotFoundException;
 import org.example.scrumproject.exception.UserStoryNotFoundException;
 import org.example.scrumproject.mapper.TaskMapper;
 import org.example.scrumproject.repository.TaskRepository;
-import org.example.scrumproject.repository.UserRepository;
-import org.example.scrumproject.repository.UserStoryRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.InjectMocks;
@@ -32,11 +30,13 @@ class TaskServiceImplTest {
     @Mock
     private TaskRepository taskRepository;
     @Mock
-    private UserStoryRepository userStoryRepository;
+    private UserStoryService userStoryService;
     @Mock
-    private UserRepository userRepository;
+    private UserService userService;
     @Mock
     private TaskMapper taskMapper;
+    @Mock
+    private TaskService self;
 
     @InjectMocks
     private TaskServiceImpl taskService;
@@ -96,8 +96,8 @@ class TaskServiceImplTest {
 
     @Test
     void createTask_Success() {
-        when(userStoryRepository.findById(userStoryId)).thenReturn(Optional.of(userStory));
-        when(userRepository.findById(userId)).thenReturn(Optional.of(user));
+        when(userStoryService.findEntityById(userStoryId)).thenReturn(userStory);
+        when(userService.findEntityById(userId)).thenReturn(user);
         when(taskMapper.toEntity(requestDto)).thenReturn(task);
         when(taskRepository.save(any(Task.class))).thenReturn(task);
         when(taskMapper.toResponseDto(task)).thenReturn(responseDto);
@@ -111,7 +111,7 @@ class TaskServiceImplTest {
 
     @Test
     void createTask_WrongProject_ThrowsException() {
-        when(userStoryRepository.findById(userStoryId)).thenReturn(Optional.of(userStory));
+        when(userStoryService.findEntityById(userStoryId)).thenReturn(userStory);
         
         assertThatThrownBy(() -> taskService.createTask(2L, userStoryId, requestDto))
                 .isInstanceOf(UserStoryNotFoundException.class);
@@ -119,7 +119,7 @@ class TaskServiceImplTest {
 
     @Test
     void getTaskById_Success() {
-        when(userStoryRepository.findById(userStoryId)).thenReturn(Optional.of(userStory));
+        when(userStoryService.findEntityById(userStoryId)).thenReturn(userStory);
         when(taskRepository.findById(taskId)).thenReturn(Optional.of(task));
         when(taskMapper.toResponseDto(task)).thenReturn(responseDto);
 
@@ -131,18 +131,24 @@ class TaskServiceImplTest {
 
     @Test
     void getTaskById_WrongUserStory_ThrowsException() {
-        when(userStoryRepository.findById(userStoryId)).thenReturn(Optional.of(userStory));
+        Long wrongUserStoryId = 2L;
+        UserStory otherUserStory = new UserStory();
+        otherUserStory.setId(wrongUserStoryId);
+        otherUserStory.setProductBacklog(productBacklog); // Same project
+
+        when(userStoryService.findEntityById(userStoryId)).thenReturn(userStory);
+        when(userStoryService.findEntityById(wrongUserStoryId)).thenReturn(otherUserStory);
         when(taskRepository.findById(taskId)).thenReturn(Optional.of(task));
         
-        assertThatThrownBy(() -> taskService.getTaskById(projectId, 2L, taskId))
+        assertThatThrownBy(() -> taskService.getTaskById(projectId, wrongUserStoryId, taskId))
                 .isInstanceOf(TaskNotFoundException.class);
     }
 
     @Test
     void updateTask_Success() {
-        when(userStoryRepository.findById(userStoryId)).thenReturn(Optional.of(userStory));
+        when(userStoryService.findEntityById(userStoryId)).thenReturn(userStory);
         when(taskRepository.findById(taskId)).thenReturn(Optional.of(task));
-        when(userRepository.findById(userId)).thenReturn(Optional.of(user));
+        when(userService.findEntityById(userId)).thenReturn(user);
         when(taskRepository.save(any(Task.class))).thenReturn(task);
         when(taskMapper.toResponseDto(task)).thenReturn(responseDto);
 
@@ -155,7 +161,7 @@ class TaskServiceImplTest {
 
     @Test
     void deleteTask_Success() {
-        when(userStoryRepository.findById(userStoryId)).thenReturn(Optional.of(userStory));
+        when(userStoryService.findEntityById(userStoryId)).thenReturn(userStory);
         when(taskRepository.findById(taskId)).thenReturn(Optional.of(task));
 
         taskService.deleteTask(projectId, userStoryId, taskId);

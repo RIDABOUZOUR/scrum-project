@@ -5,7 +5,11 @@ import jakarta.validation.constraints.*;
 import lombok.*;
 
 import java.time.LocalDate;
-@Data @Builder  @AllArgsConstructor @NoArgsConstructor
+
+@Data
+@Builder
+@AllArgsConstructor
+@NoArgsConstructor
 public class ProjectRequestDTO {
     @NotBlank(message = "Project name is required")
     @Size(max = 100)

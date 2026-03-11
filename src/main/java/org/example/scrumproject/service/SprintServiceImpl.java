@@ -8,7 +8,6 @@ import org.example.scrumproject.enums.SprintStatus;
 import org.example.scrumproject.enums.Status;
 import org.example.scrumproject.exception.SprintNotFoundException;
 import org.example.scrumproject.mapper.SprintMapper;
-import org.example.scrumproject.mapper.UserStoryMapper;
 import org.example.scrumproject.repository.SprintRepository;
 import org.springframework.context.annotation.Lazy;
 import org.springframework.stereotype.Service;
@@ -26,9 +25,7 @@ public class SprintServiceImpl implements SprintService {
     private final SprintRepository sprintRepository;
     private final SprintBacklogService sprintBacklogService;
     private final ProjectService projectService;
-    private final UserStoryService userStoryService;
     private final SprintMapper sprintMapper;
-    private final UserStoryMapper userStoryMapper;
 
     @Lazy
     private final SprintService self;
@@ -88,37 +85,6 @@ public class SprintServiceImpl implements SprintService {
         return sprintMapper.toResponseDto(sprintRepository.save(sprint));
     }
 
-    @Override
-    public SprintResponseDto addStoryToSprint(Long sprintId, Long storyId) {
-        Sprint sprint = self.findEntityById(sprintId);
-        UserStory story = userStoryService.findEntityById(storyId);
-
-        SprintBacklog backlog = sprint.getSprintBacklog();
-        if (backlog == null) {
-            throw new IllegalStateException("Sprint has no backlog initialized.");
-        }
-
-        // Dissociate from old backlog if any
-        if (story.getSprintBacklog() != null) {
-            story.getSprintBacklog().getUserStories().remove(story);
-        }
-
-        // Set bidirectional relationship
-        story.setSprintBacklog(backlog);
-        if (backlog.getUserStories() == null) {
-            backlog.setUserStories(new java.util.ArrayList<>());
-        }
-        if (!backlog.getUserStories().contains(story)) {
-            backlog.getUserStories().add(story);
-        }
-        
-        story.setStatus(Status.IN_PROGRESS);
-        
-        // Save the story to persist the change
-        userStoryService.updateUserStory(story.getId(), userStoryMapper.toRequestDto(story)); 
-        
-        return sprintMapper.toResponseDto(sprint);
-    }
 
     @Override
     @Transactional(readOnly = true)

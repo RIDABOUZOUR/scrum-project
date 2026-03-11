@@ -2,7 +2,6 @@ package org.example.scrumproject.entity;
 
 import jakarta.persistence.*;
 import lombok.*;
-import org.example.scrumproject.enums.Role;
 
 import java.util.List;
 
@@ -21,15 +20,9 @@ public class User {
     private String username;
     private String email;
     private String password;
-    private Role role;
 
-    @ManyToMany
-    @JoinTable(
-            name = "user_project",
-            joinColumns = @JoinColumn(name = "user_id"),
-            inverseJoinColumns = @JoinColumn(name = "project_id")
-    )
-    private List<Project> projects;
+    @OneToMany(mappedBy = "user", cascade = CascadeType.ALL, orphanRemoval = true)
+    private List<ProjectMembership> memberships;
 
     @OneToMany(mappedBy = "assignedUser")
     private List<Task> tasks;

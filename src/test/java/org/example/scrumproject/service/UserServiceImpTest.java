@@ -6,7 +6,6 @@ import org.example.scrumproject.dto.user.UserDetailsDto;
 import org.example.scrumproject.dto.user.UserRequestDto;
 import org.example.scrumproject.dto.user.UserResponseDto;
 import org.example.scrumproject.entity.User;
-import org.example.scrumproject.enums.Role;
 import org.example.scrumproject.exception.UserNotFoundException;
 import org.example.scrumproject.mapper.UserMapper;
 import org.example.scrumproject.repository.UserRepository;
@@ -36,6 +35,8 @@ class UserServiceImpTest {
 
     @Mock
     private UserMapper mapper;
+    @Mock
+    private UserService self;
 
     @InjectMocks
     private UserServiceImp service;
@@ -53,7 +54,6 @@ class UserServiceImpTest {
                 .username("testuser")
                 .email("testuser@example.com")
                 .password("password")
-                .role(Role.DEVELOPER)
                 .build();
 
         user = User.builder()
@@ -61,21 +61,18 @@ class UserServiceImpTest {
                 .username("testuser")
                 .email("testuser@example.com")
                 .password("password")
-                .role(Role.DEVELOPER)
                 .build();
 
         responseDTO = UserResponseDto.builder()
                 .id(1L)
                 .username("testuser")
                 .email("testuser@example.com")
-                .role(Role.DEVELOPER)
                 .build();
 
         detailsDto = UserDetailsDto.builder()
                 .id(1L)
                 .username("testuser")
                 .email("testuser@example.com")
-                .role(Role.DEVELOPER)
                 .totalProjects(0)
                 .totalTasks(0)
                 .build();
@@ -99,25 +96,25 @@ class UserServiceImpTest {
 
     @Test
     void testDeleteUser() {
-        when(repository.existsById(1L)).thenReturn(true);
+        when(self.findEntityById(1L)).thenReturn(user);
         service.deleteUser(1L);
-        verify(repository).existsById(1L);
-        verify(repository).deleteById(1L);
+        verify(self).findEntityById(1L);
+        verify(repository).delete(user);
     }
 
     @Test
     void testDeleteUser_NotFound() {
-        when(repository.existsById(1L)).thenReturn(false);
+        when(self.findEntityById(1L)).thenThrow(new UserNotFoundException("User not found with id: 1"));
         assertThatThrownBy(() -> service.deleteUser(1L))
                 .isInstanceOf(UserNotFoundException.class)
                 .hasMessageContaining("User not found with id: 1");
-        verify(repository).existsById(1L);
-        verify(repository, never()).deleteById(any());
+        verify(self).findEntityById(1L);
+        verify(repository, never()).delete(any());
     }
 
     @Test
     void testUpdateUser() {
-        when(repository.findById(1L)).thenReturn(Optional.of(user));
+        when(self.findEntityById(1L)).thenReturn(user);
         when(repository.save(user)).thenReturn(user);
         when(mapper.toResponseDto(user)).thenReturn(responseDTO);
 
@@ -126,7 +123,7 @@ class UserServiceImpTest {
         assertThat(result).isNotNull();
         assertThat(result.getId()).isEqualTo(1L);
 
-        verify(repository).findById(1L);
+        verify(self).findEntityById(1L);
         verify(mapper).updateUserFromDto(requestDTO, user);
         verify(repository).save(user);
         verify(mapper).toResponseDto(user);
@@ -134,13 +131,13 @@ class UserServiceImpTest {
 
     @Test
     void testUpdateUser_NotFound() {
-        when(repository.findById(1L)).thenReturn(Optional.empty());
+        when(self.findEntityById(1L)).thenThrow(new UserNotFoundException("User not found with id: 1"));
 
         assertThatThrownBy(() -> service.updateUser(1L, requestDTO))
                 .isInstanceOf(UserNotFoundException.class)
                 .hasMessageContaining("User not found with id: 1");
 
-        verify(repository).findById(1L);
+        verify(self).findEntityById(1L);
         verify(repository, never()).save(any());
     }
 
@@ -164,7 +161,7 @@ class UserServiceImpTest {
 
     @Test
     void testGetUser() {
-        when(repository.findById(1L)).thenReturn(Optional.of(user));
+        when(self.findEntityById(1L)).thenReturn(user);
         when(mapper.toUserDetailsDto(user)).thenReturn(detailsDto);
 
         UserDetailsDto result = service.getUser(1L);
@@ -173,19 +170,19 @@ class UserServiceImpTest {
         assertThat(result.getId()).isEqualTo(1L);
         assertThat(result.getUsername()).isEqualTo("testuser");
 
-        verify(repository).findById(1L);
+        verify(self).findEntityById(1L);
         verify(mapper).toUserDetailsDto(user);
     }
 
     @Test
     void testGetUser_NotFound() {
-        when(repository.findById(1L)).thenReturn(Optional.empty());
+        when(self.findEntityById(1L)).thenThrow(new UserNotFoundException("User not found with id: 1"));
 
         assertThatThrownBy(() -> service.getUser(1L))
                 .isInstanceOf(UserNotFoundException.class)
                 .hasMessageContaining("User not found with id: 1");
 
-        verify(repository).findById(1L);
+        verify(self).findEntityById(1L);
         verify(mapper, never()).toUserDetailsDto(any());
     }
 }

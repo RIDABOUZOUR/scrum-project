@@ -35,11 +35,7 @@ class SprintServiceImplTest {
     @Mock
     private ProjectService projectService;
     @Mock
-    private UserStoryService userStoryService;
-    @Mock
     private SprintMapper sprintMapper;
-    @Mock
-    private UserStoryMapper userStoryMapper;
     @Mock
     private SprintService self;
 
@@ -57,9 +53,7 @@ class SprintServiceImplTest {
                 sprintRepository,
                 sprintBacklogService,
                 projectService,
-                userStoryService,
                 sprintMapper,
-                userStoryMapper,
                 self
         );
 
@@ -155,24 +149,6 @@ class SprintServiceImplTest {
         assertThat(userStory.getSprintBacklog()).isNull();
     }
 
-    @Test
-    void addStoryToSprint_Success() {
-        SprintBacklog backlog = new SprintBacklog();
-        backlog.setUserStories(new java.util.ArrayList<>());
-        sprint.setSprintBacklog(backlog);
-
-        when(self.findEntityById(1L)).thenReturn(sprint);
-        when(userStoryService.findEntityById(1L)).thenReturn(userStory);
-        when(userStoryMapper.toRequestDto(userStory)).thenReturn(new org.example.scrumproject.dto.userstory.UserStoryRequestDto());
-        when(sprintMapper.toResponseDto(any(Sprint.class))).thenReturn(responseDto);
-
-        sprintService.addStoryToSprint(1L, 1L);
-
-        assertThat(userStory.getSprintBacklog()).isEqualTo(backlog);
-        assertThat(userStory.getStatus()).isEqualTo(Status.IN_PROGRESS);
-        assertThat(backlog.getUserStories()).contains(userStory);
-        verify(userStoryService).updateUserStory(eq(1L), any());
-    }
 
     @Test
     void getSprint_Success() {

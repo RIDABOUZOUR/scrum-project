@@ -8,7 +8,7 @@ import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
 import org.mapstruct.MappingTarget;
 
-@Mapper(componentModel = "spring")
+@Mapper(componentModel = "spring", uses = ProjectMembershipMapper.class)
 public interface ProjectMapper {
 
     Project toEntity(ProjectRequestDTO projectRequestDTO);
@@ -18,7 +18,7 @@ public interface ProjectMapper {
     void updateProjectFromDto(ProjectRequestDTO dto, @MappingTarget Project entity);
 
     @Mapping(target = "totalSprints", expression = "java(project.getSprints() != null ? project.getSprints().size() : 0)")
-    @Mapping(target = "totalMembers", expression = "java(project.getMembers() != null ? project.getMembers().size() : 0)")
+    @Mapping(target = "totalMembers", expression = "java(project.getMemberships() != null ? project.getMemberships().size() : 0)")
     ProjectDetailsDto toProjectDetailsDto(Project project);
 
 }

@@ -14,4 +14,5 @@ public interface ProjectService {
         PageResponseDTO<ProjectResponseDto> getAllProjects(Pageable pageable);
         ProjectDetailsDto getProject(Long id);
         Project findEntityById(Long id);
+    void addMemberToProject(Long projectId, org.example.scrumproject.dto.membership.AddMemberRequestDto request);
 }

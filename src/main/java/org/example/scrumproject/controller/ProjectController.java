@@ -46,4 +46,12 @@ public class ProjectController {
     public ResponseEntity<ProjectDetailsDto> getProject(@PathVariable("id") Long id) {
         return ResponseEntity.ok(service.getProject(id));
     }
+
+    @PostMapping("/{projectId}/members")
+    public ResponseEntity<Void> addMemberToProject(
+            @PathVariable("projectId") Long projectId,
+            @Valid @RequestBody org.example.scrumproject.dto.membership.AddMemberRequestDto request) {
+        service.addMemberToProject(projectId, request);
+        return ResponseEntity.status(HttpStatus.CREATED).build();
+    }
 }

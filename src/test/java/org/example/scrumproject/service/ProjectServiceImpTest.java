@@ -21,7 +21,6 @@ import org.springframework.data.domain.Pageable;
 
 import java.time.LocalDate;
 import java.util.List;
-import java.util.Optional;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
@@ -35,7 +34,9 @@ class ProjectServiceImpTest {
     @Mock
     private ProjectMapper mapper;
     @Mock
-    private org.example.scrumproject.repository.ProductBacklogRepository productBacklogRepository;
+    private ProductBacklogService productBacklogService;
+    @Mock
+    private ProjectService self;
     @InjectMocks
     private ProjectServiceImp service;
 
@@ -78,6 +79,7 @@ class ProjectServiceImpTest {
                 .endDate(project.getEndDate())
                 .build();
     }
+
     @Test
     void testAddProject() {
         when(mapper.toEntity(requestDTO)).thenReturn(project);
@@ -91,29 +93,31 @@ class ProjectServiceImpTest {
 
         verify(mapper).toEntity(requestDTO);
         verify(repository).save(project);
-        verify(productBacklogRepository).save(any(org.example.scrumproject.entity.ProductBacklog.class));
+        verify(productBacklogService).createProductBacklog(any(Project.class));
         verify(mapper).toResponseDto(project);
     }
+
     @Test
     void testDeleteProject(){
-        when(repository.existsById(1L)).thenReturn(true);
+        when(self.findEntityById(1L)).thenReturn(project);
         service.deleteProject(1L);
-        verify(repository).existsById(1L);
-        verify(repository).deleteById(1L);
+        verify(self).findEntityById(1L);
+        verify(repository).delete(project);
     }
+
     @Test
     void testDeleteProject_NotFound() {
-        when(repository.existsById(1L)).thenReturn(false);
+        when(self.findEntityById(1L)).thenThrow(new ProjectNotFoundException("Project not found"));
         assertThatThrownBy(() -> service.deleteProject(1L))
                 .isInstanceOf(ProjectNotFoundException.class)
                 .hasMessageContaining("Project not found");
-        verify(repository).existsById(1L);
-        verify(repository, never()).deleteById(any());
+        verify(self).findEntityById(1L);
+        verify(repository, never()).delete(any());
     }
+
     @Test
     void testUpdateProject() {
-
-        when(repository.findById(1L)).thenReturn(Optional.of(project));
+        when(self.findEntityById(1L)).thenReturn(project);
         when(repository.save(project)).thenReturn(project);
         when(mapper.toResponseDto(project)).thenReturn(responseDTO);
 
@@ -122,23 +126,24 @@ class ProjectServiceImpTest {
         assertThat(result).isNotNull();
         assertThat(result.getId()).isEqualTo(1L);
 
-        verify(repository).findById(1L);
+        verify(self).findEntityById(1L);
         verify(mapper).updateProjectFromDto(requestDTO, project);
         verify(repository).save(project);
         verify(mapper).toResponseDto(project);
     }
+
     @Test
     void testUpdateProject_NotFound() {
-
-        when(repository.findById(1L)).thenReturn(Optional.empty());
+        when(self.findEntityById(1L)).thenThrow(new ProjectNotFoundException("Project not found"));
 
         assertThatThrownBy(() -> service.updateProject(1L, requestDTO))
                 .isInstanceOf(ProjectNotFoundException.class)
                 .hasMessageContaining("Project not found");
 
-        verify(repository).findById(1L);
+        verify(self).findEntityById(1L);
         verify(repository, never()).save(any());
     }
+
     @Test
     void testGetAllProjects() {
 
@@ -157,10 +162,10 @@ class ProjectServiceImpTest {
         verify(repository).findAll(pageable);
         verify(mapper).toResponseDto(project);
     }
+
     @Test
     void testGetProject() {
-
-        when(repository.findById(1L)).thenReturn(Optional.of(project));
+        when(self.findEntityById(1L)).thenReturn(project);
         when(mapper.toProjectDetailsDto(project)).thenReturn(detailsDto);
 
         ProjectDetailsDto result = service.getProject(1L);
@@ -169,19 +174,19 @@ class ProjectServiceImpTest {
         assertThat(result.getId()).isEqualTo(1L);
         assertThat(result.getName()).isEqualTo("Test Project");
 
-        verify(repository).findById(1L);
+        verify(self).findEntityById(1L);
         verify(mapper).toProjectDetailsDto(project);
     }
+
     @Test
     void testGetProject_NotFound() {
-
-        when(repository.findById(1L)).thenReturn(Optional.empty());
+        when(self.findEntityById(1L)).thenThrow(new ProjectNotFoundException("Project not found with id"));
 
         assertThatThrownBy(() -> service.getProject(1L))
                 .isInstanceOf(ProjectNotFoundException.class)
                 .hasMessageContaining("Project not found with id");
 
-        verify(repository).findById(1L);
+        verify(self).findEntityById(1L);
         verify(mapper, never()).toProjectDetailsDto(any());
     }
 }
