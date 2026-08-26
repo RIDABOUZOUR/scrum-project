@@ -1,6 +1,5 @@
 package org.example.scrumproject.service;
 
-import lombok.RequiredArgsConstructor;
 import org.example.scrumproject.dto.page.PageResponseDTO;
 import org.example.scrumproject.dto.user.UserDetailsDto;
 import org.example.scrumproject.dto.user.UserRequestDto;
@@ -11,13 +10,15 @@ import org.example.scrumproject.mapper.UserMapper;
 import org.example.scrumproject.repository.UserRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
-import org.mockito.MockitoAnnotations;
+import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
+import org.springframework.security.crypto.password.PasswordEncoder;
 
 import java.util.List;
 import java.util.Optional;
@@ -27,7 +28,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.*;
 
-@RequiredArgsConstructor
+@ExtendWith(MockitoExtension.class)
 class UserServiceImpTest {
 
     @Mock
@@ -35,6 +36,10 @@ class UserServiceImpTest {
 
     @Mock
     private UserMapper mapper;
+
+    @Mock
+    private PasswordEncoder passwordEncoder;
+
     @Mock
     private UserService self;
 
@@ -48,19 +53,17 @@ class UserServiceImpTest {
 
     @BeforeEach
     void setUp() {
-        MockitoAnnotations.openMocks(this);
-
         requestDTO = UserRequestDto.builder()
                 .username("testuser")
                 .email("testuser@example.com")
-                .password("password")
+                .password("password123")
                 .build();
 
         user = User.builder()
                 .id(1L)
                 .username("testuser")
                 .email("testuser@example.com")
-                .password("password")
+                .password("$2a$10$hashedPassword")
                 .build();
 
         responseDTO = UserResponseDto.builder()
@@ -81,6 +84,7 @@ class UserServiceImpTest {
     @Test
     void testAddUser() {
         when(mapper.toEntity(requestDTO)).thenReturn(user);
+        when(passwordEncoder.encode("password123")).thenReturn("$2a$10$hashedPassword");
         when(repository.save(user)).thenReturn(user);
         when(mapper.toResponseDto(user)).thenReturn(responseDTO);
 
@@ -90,8 +94,26 @@ class UserServiceImpTest {
         assertThat(result.getId()).isEqualTo(1L);
 
         verify(mapper).toEntity(requestDTO);
+        verify(passwordEncoder).encode("password123");
         verify(repository).save(user);
         verify(mapper).toResponseDto(user);
+    }
+
+    @Test
+    void testAddUser_withNullPassword_skipsEncoding() {
+        UserRequestDto noPasswordDto = UserRequestDto.builder()
+                .username("testuser")
+                .email("testuser@example.com")
+                .password(null)
+                .build();
+        when(mapper.toEntity(noPasswordDto)).thenReturn(user);
+        when(repository.save(user)).thenReturn(user);
+        when(mapper.toResponseDto(user)).thenReturn(responseDTO);
+
+        UserResponseDto result = service.addUser(noPasswordDto);
+
+        assertThat(result).isNotNull();
+        verify(passwordEncoder, never()).encode(any());
     }
 
     @Test
@@ -115,6 +137,7 @@ class UserServiceImpTest {
     @Test
     void testUpdateUser() {
         when(self.findEntityById(1L)).thenReturn(user);
+        when(passwordEncoder.encode("password123")).thenReturn("$2a$10$hashedPassword");
         when(repository.save(user)).thenReturn(user);
         when(mapper.toResponseDto(user)).thenReturn(responseDTO);
 
@@ -125,6 +148,7 @@ class UserServiceImpTest {
 
         verify(self).findEntityById(1L);
         verify(mapper).updateUserFromDto(requestDTO, user);
+        verify(passwordEncoder).encode("password123");
         verify(repository).save(user);
         verify(mapper).toResponseDto(user);
     }
@@ -184,5 +208,24 @@ class UserServiceImpTest {
 
         verify(self).findEntityById(1L);
         verify(mapper, never()).toUserDetailsDto(any());
+    }
+
+    @Test
+    void testFindEntityById_NotFound() {
+        when(repository.findById(99L)).thenReturn(Optional.empty());
+
+        assertThatThrownBy(() -> service.findEntityById(99L))
+                .isInstanceOf(UserNotFoundException.class)
+                .hasMessageContaining("99");
+    }
+
+    @Test
+    void testFindEntityById_Found() {
+        when(repository.findById(1L)).thenReturn(Optional.of(user));
+
+        User found = service.findEntityById(1L);
+
+        assertThat(found).isNotNull();
+        assertThat(found.getId()).isEqualTo(1L);
     }
 }

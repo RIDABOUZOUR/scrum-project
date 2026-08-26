@@ -6,14 +6,18 @@ import org.example.scrumproject.dto.user.UserDetailsDto;
 import org.example.scrumproject.dto.user.UserRequestDto;
 import org.example.scrumproject.dto.user.UserResponseDto;
 import org.example.scrumproject.entity.User;
+import org.example.scrumproject.enums.SystemRole;
 import org.example.scrumproject.exception.UserNotFoundException;
 import org.example.scrumproject.mapper.UserMapper;
 import org.example.scrumproject.repository.UserRepository;
 import org.springframework.context.annotation.Lazy;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+
+import java.util.Set;
 
 @Service
 @RequiredArgsConstructor
@@ -21,25 +25,34 @@ import org.springframework.transaction.annotation.Transactional;
 public class UserServiceImp implements UserService {
     private final UserRepository userRepository;
     private final UserMapper mapper;
+    private final PasswordEncoder passwordEncoder;
 
     @Lazy
     private final UserService self;
 
     @Override
     public UserResponseDto addUser(UserRequestDto userRequestDto) {
-        User user = userRepository.save(mapper.toEntity(userRequestDto));
-        return mapper.toResponseDto(user);
+        User user = mapper.toEntity(userRequestDto);
+        // Hash password if not already hashed
+        if (userRequestDto.getPassword() != null && !userRequestDto.getPassword().isBlank()) {
+            user.setPassword(passwordEncoder.encode(userRequestDto.getPassword()));
+        }
+        if (user.getSystemRoles() == null || user.getSystemRoles().isEmpty()) {
+            user.setSystemRoles(Set.of(SystemRole.ROLE_USER));
+        }
+        User saved = userRepository.save(user);
+        return mapper.toResponseDto(saved);
     }
 
     @Override
     public void deleteUser(Long id) {
         User user = self.findEntityById(id);
-        
+
         // Unassign tasks to prevent foreign key constraint violations
         if (user.getTasks() != null) {
             user.getTasks().forEach(task -> task.setAssignedUser(null));
         }
-        
+
         userRepository.delete(user);
     }
 
@@ -47,6 +60,10 @@ public class UserServiceImp implements UserService {
     public UserResponseDto updateUser(Long id, UserRequestDto dto) {
         User user = self.findEntityById(id);
         mapper.updateUserFromDto(dto, user);
+        // Re-hash password if updated
+        if (dto.getPassword() != null && !dto.getPassword().isBlank()) {
+            user.setPassword(passwordEncoder.encode(dto.getPassword()));
+        }
         User savedUser = userRepository.save(user);
         return mapper.toResponseDto(savedUser);
     }
@@ -76,7 +93,7 @@ public class UserServiceImp implements UserService {
 
     @Override
     @Transactional(readOnly = true)
-    public org.example.scrumproject.entity.User findEntityById(Long id) {
+    public User findEntityById(Long id) {
         return userRepository.findById(id)
                 .orElseThrow(() -> new UserNotFoundException("User not found with id: " + id));
     }

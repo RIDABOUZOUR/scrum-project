@@ -1,0 +1,53 @@
+<div class="dashboard-layout">
+  <nav class="sidebar glass-panel">
+    <div class="sidebar-header">
+      <h2>ScrumProject</h2>
+    </div>
+    <ul class="nav-links">
+      <li class="active"><a href="#"><i class="icon-home"></i> Dashboard</a></li>
+      <li><a href="#"><i class="icon-projects"></i> Projects</a></li>
+      <li><a href="#"><i class="icon-tasks"></i> My Tasks</a></li>
+    </ul>
+    <div class="sidebar-footer">
+      <div class="user-info" *ngIf="currentUser">
+        <div class="avatar">{{ currentUser.username.charAt(0).toUpperCase() }}</div>
+        <div class="details">
+          <span class="name">{{ currentUser.username }}</span>
+          <span class="role">{{ currentUser.roles[0] || 'User' }}</span>
+        </div>
+      </div>
+      <button class="btn btn-outline" (click)="logout()">Logout</button>
+    </div>
+  </nav>
+
+  <main class="main-content">
+    <header class="topbar">
+      <h1>Dashboard Overview</h1>
+      <div class="actions">
+        <button class="btn btn-primary">+ New Project</button>
+      </div>
+    </header>
+
+    <div class="content-grid">
+      <div class="stat-card glass-panel">
+        <h3>Active Projects</h3>
+        <div class="stat-value">3</div>
+      </div>
+      <div class="stat-card glass-panel">
+        <h3>Pending Tasks</h3>
+        <div class="stat-value">12</div>
+      </div>
+      <div class="stat-card glass-panel">
+        <h3>Completed Sprints</h3>
+        <div class="stat-value">5</div>
+      </div>
+    </div>
+
+    <div class="recent-activity glass-panel mt-4">
+      <h2>Recent Activity</h2>
+      <div class="empty-state">
+        <p>No recent activity found. Start by creating a project!</p>
+      </div>
+    </div>
+  </main>
+</div>
