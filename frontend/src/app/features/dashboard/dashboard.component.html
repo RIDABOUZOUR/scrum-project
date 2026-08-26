@@ -1,51 +1,70 @@
-<div class="dashboard-layout">
-  <nav class="sidebar glass-panel">
-    <div class="sidebar-header">
-      <h2>ScrumProject</h2>
+<div class="flex h-screen overflow-hidden">
+  <nav class="glass flex flex-col m-4 rounded-2xl w-72 h-[calc(100vh-2rem)]">
+    <div class="p-6 border-b border-white/10">
+      <h2 class="text-xl font-semibold m-0 bg-gradient-to-r from-indigo-400 to-purple-400 bg-clip-text text-transparent">ScrumProject</h2>
     </div>
-    <ul class="nav-links">
-      <li class="active"><a href="#"><i class="icon-home"></i> Dashboard</a></li>
-      <li><a href="#"><i class="icon-projects"></i> Projects</a></li>
-      <li><a href="#"><i class="icon-tasks"></i> My Tasks</a></li>
+    <ul class="list-none p-4 flex-1 space-y-2">
+      <li>
+        <a href="#" class="flex items-center gap-3 px-4 py-3 rounded-lg text-slate-400 hover:bg-primary/10 hover:text-primary transition font-medium">
+          <span>🏠</span> Dashboard
+        </a>
+      </li>
+      <li>
+        <a href="#" class="flex items-center gap-3 px-4 py-3 rounded-lg text-slate-400 hover:bg-primary/10 hover:text-primary transition font-medium">
+          <span>📁</span> Projects
+        </a>
+      </li>
+      <li>
+        <a href="#" class="flex items-center gap-3 px-4 py-3 rounded-lg text-slate-400 hover:bg-primary/10 hover:text-primary transition font-medium">
+          <span>✅</span> My Tasks
+        </a>
+      </li>
     </ul>
-    <div class="sidebar-footer">
-      <div class="user-info" *ngIf="currentUser">
-        <div class="avatar">{{ currentUser.username.charAt(0).toUpperCase() }}</div>
-        <div class="details">
-          <span class="name">{{ currentUser.username }}</span>
-          <span class="role">{{ currentUser.roles[0] || 'User' }}</span>
+    <div class="p-6 border-t border-white/10">
+      @if (currentUser) {
+        <div class="flex items-center gap-4 mb-4">
+          <div class="w-10 h-10 rounded-full bg-primary flex items-center justify-center font-semibold text-lg text-white">
+            {{ currentUser.username.charAt(0).toUpperCase() }}
+          </div>
+          <div>
+            <span class="block font-medium text-sm text-slate-100">{{ currentUser.username }}</span>
+            <span class="block text-xs text-slate-400">{{ currentUser.roles[0] || 'User' }}</span>
+          </div>
         </div>
-      </div>
-      <button class="btn btn-outline" (click)="logout()">Logout</button>
+      }
+      <button (click)="logout()"
+        class="w-full px-4 py-2 rounded-lg border border-white/10 text-slate-100 bg-transparent hover:bg-white/5 transition font-medium">
+        Logout
+      </button>
     </div>
   </nav>
 
-  <main class="main-content">
-    <header class="topbar">
-      <h1>Dashboard Overview</h1>
-      <div class="actions">
-        <button class="btn btn-primary">+ New Project</button>
+  <main class="flex-1 p-8 overflow-y-auto">
+    <header class="flex justify-between items-center mb-8">
+      <h1 class="text-2xl font-semibold text-slate-100">Dashboard Overview</h1>
+      <div>
+        <button class="px-4 py-2 rounded-lg font-medium bg-primary hover:bg-primary-hover hover:-translate-y-px transition text-white">+ New Project</button>
       </div>
     </header>
 
-    <div class="content-grid">
-      <div class="stat-card glass-panel">
-        <h3>Active Projects</h3>
-        <div class="stat-value">3</div>
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+      <div class="glass p-6 rounded-2xl">
+        <h3 class="text-sm font-medium text-slate-400 mb-2">Active Projects</h3>
+        <div class="text-3xl font-bold text-slate-100">3</div>
       </div>
-      <div class="stat-card glass-panel">
-        <h3>Pending Tasks</h3>
-        <div class="stat-value">12</div>
+      <div class="glass p-6 rounded-2xl">
+        <h3 class="text-sm font-medium text-slate-400 mb-2">Pending Tasks</h3>
+        <div class="text-3xl font-bold text-slate-100">12</div>
       </div>
-      <div class="stat-card glass-panel">
-        <h3>Completed Sprints</h3>
-        <div class="stat-value">5</div>
+      <div class="glass p-6 rounded-2xl">
+        <h3 class="text-sm font-medium text-slate-400 mb-2">Completed Sprints</h3>
+        <div class="text-3xl font-bold text-slate-100">5</div>
       </div>
     </div>
 
-    <div class="recent-activity glass-panel mt-4">
-      <h2>Recent Activity</h2>
-      <div class="empty-state">
+    <div class="glass p-6 rounded-2xl mt-8">
+      <h2 class="text-xl font-semibold text-slate-100 mb-4">Recent Activity</h2>
+      <div class="p-12 text-center text-slate-400">
         <p>No recent activity found. Start by creating a project!</p>
       </div>
     </div>

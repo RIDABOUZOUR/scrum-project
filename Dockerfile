@@ -16,6 +16,11 @@ WORKDIR /app
 
 # Create a non-root user to run the application
 RUN groupadd -r spring && useradd -r -g spring spring
+
+# Install curl for the HEALTHCHECK (not present in the base JRE image)
+RUN apt-get update && apt-get install -y --no-install-recommends curl \
+    && rm -rf /var/lib/apt/lists/*
+
 USER spring:spring
 
 COPY --from=builder /app/target/*.jar app.jar

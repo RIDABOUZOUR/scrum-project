@@ -3,7 +3,10 @@
 This document provides a comprehensive list of all API endpoints available in the Scrum Project, along with JSON examples for testing in Postman.
 
 ## Base URL
-`http://localhost:8080` (Default Spring Boot port, adjust if your configuration differs)
+- Direct backend (port published in `docker-compose.yml` and used for local `./mvnw spring-boot:run`): `http://localhost:8080`
+- Via Nginx reverse proxy (Docker stack, port 80): `http://localhost/api`
+
+All endpoints below are prefixed with `/api`.
 
 ---
 

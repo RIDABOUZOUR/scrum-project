@@ -1,37 +1,48 @@
-<div class="auth-container">
-  <div class="auth-card">
-    <h2>Welcome to ScrumProject</h2>
-    <p class="subtitle">Login to your account</p>
+<div class="min-h-screen flex items-center justify-center p-8">
+  <div class="glass w-full max-w-md p-10 rounded-2xl shadow-2xl animate-fade-up">
+    <h2 class="text-2xl font-semibold text-center mb-2 text-slate-100">Welcome to ScrumProject</h2>
+    <p class="text-center text-sm text-slate-400 mb-8">Login to your account</p>
 
-    <div *ngIf="error" class="alert alert-danger">
-      {{ error }}
-    </div>
+    @if (error) {
+      <div class="mb-6 p-3 rounded-lg text-sm bg-red-500/10 border border-red-500/20 text-red-300">
+        {{ error }}
+      </div>
+    }
 
     <form [formGroup]="loginForm" (ngSubmit)="onSubmit()">
-      <div class="form-group">
-        <label for="username">Username</label>
-        <input type="text" id="username" formControlName="username" class="form-control" [ngClass]="{ 'is-invalid': submitted && f['username'].errors }" />
-        <div *ngIf="submitted && f['username'].errors" class="invalid-feedback">
-          <div *ngIf="f['username'].errors['required']">Username is required</div>
-        </div>
+      <div class="mb-6">
+        <label for="username" class="block mb-2 text-sm font-medium text-slate-200">Username</label>
+        <input type="text" id="username" formControlName="username"
+          class="w-full px-4 py-3 rounded-lg bg-slate-900/60 border border-white/10 focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20 text-slate-100 transition"
+          [ngClass]="{ 'border-red-500': submitted && f['username'].errors }" />
+        @if (submitted && f['username'].errors) {
+          <div class="mt-1 text-xs text-red-400">
+            @if (f['username'].errors['required']) { Username is required }
+          </div>
+        }
       </div>
 
-      <div class="form-group">
-        <label for="password">Password</label>
-        <input type="password" id="password" formControlName="password" class="form-control" [ngClass]="{ 'is-invalid': submitted && f['password'].errors }" />
-        <div *ngIf="submitted && f['password'].errors" class="invalid-feedback">
-          <div *ngIf="f['password'].errors['required']">Password is required</div>
-        </div>
+      <div class="mb-6">
+        <label for="password" class="block mb-2 text-sm font-medium text-slate-200">Password</label>
+        <input type="password" id="password" formControlName="password"
+          class="w-full px-4 py-3 rounded-lg bg-slate-900/60 border border-white/10 focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20 text-slate-100 transition"
+          [ngClass]="{ 'border-red-500': submitted && f['password'].errors }" />
+        @if (submitted && f['password'].errors) {
+          <div class="mt-1 text-xs text-red-400">
+            @if (f['password'].errors['required']) { Password is required }
+          </div>
+        }
       </div>
 
-      <button [disabled]="loading" class="btn btn-primary btn-block">
-        <span *ngIf="loading" class="spinner"></span>
+      <button [disabled]="loading"
+        class="w-full flex items-center justify-center px-6 py-3 rounded-lg font-medium bg-primary hover:bg-primary-hover hover:-translate-y-px transition text-white disabled:opacity-60 disabled:cursor-not-allowed disabled:hover:translate-y-0">
+        @if (loading) { <span class="spinner"></span> }
         Login
       </button>
     </form>
-    
-    <div class="auth-links">
-      <p>Don't have an account? <a routerLink="/register">Register here</a></p>
+
+    <div class="mt-6 text-center text-sm text-slate-400">
+      <p>Don't have an account? <a routerLink="/register" class="text-primary hover:text-primary-hover font-medium transition">Register here</a></p>
     </div>
   </div>
 </div>

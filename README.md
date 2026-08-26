@@ -70,7 +70,7 @@ To run this project locally, you need the following installed:
    - `CORS_ALLOWED_ORIGINS`: Allowed origins (e.g., `http://localhost`).
    - `GRAFANA_ADMIN_PASSWORD`: Password for Grafana dashboards.
 
-*(Note: Never commit real credentials or the `.env` file to version control. The `.env` file is ignored in `.gitignore`.)*
+*(Note: Never commit real credentials. The `.env` file is now listed in `.gitignore` and must not be tracked. If it was previously committed, run `git rm --cached .env` and rotate the leaked secrets.)*
 
 ### 2. Production Deployment (Docker)
 
@@ -143,7 +143,7 @@ The backend test suite uses JUnit 5, Mockito, and an H2 in-memory database confi
 ```bash
 ./mvnw clean test jacoco:report
 ```
-*Coverage requirement: At least 80%. The report will be generated at `target/site/jacoco/index.html`.*
+*Coverage requirement: At least 70% (enforced by the JaCoCo check in `pom.xml`). The report will be generated at `target/site/jacoco/index.html`.*
 
 ---
 
