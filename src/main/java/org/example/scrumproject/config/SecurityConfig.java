@@ -37,7 +37,7 @@ public class SecurityConfig {
     private final JwtAuthenticationEntryPoint jwtAuthEntryPoint;
     private final UserDetailsService userDetailsService;
 
-    @Value("${cors.allowed-origins:http://localhost:4200,http://localhost:80,http://nginx}")
+    @Value("${cors.allowed-origins:http://localhost:4200,http://localhost}")
     private String allowedOrigins;
 
     @Bean

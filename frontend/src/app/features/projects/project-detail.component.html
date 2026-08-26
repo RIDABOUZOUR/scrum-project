@@ -1,0 +1,98 @@
+<header class="mb-8">
+  <a routerLink="/projects" class="text-sm text-primary hover:text-primary-hover transition">← Back to Projects</a>
+</header>
+
+@if (loading) {
+  <div class="flex items-center gap-2 text-slate-400">
+    <span class="spinner"></span> Loading project…
+  </div>
+}
+
+@if (error) {
+  <div class="mb-6 p-3 rounded-lg text-sm bg-red-500/10 border border-red-500/20 text-red-300">
+    {{ error }}
+  </div>
+}
+
+@if (!loading && !error && project) {
+  <div class="flex justify-between items-start mb-8">
+    <div>
+      <h1 class="text-2xl font-semibold text-slate-100">{{ project.name }}</h1>
+      <p class="text-slate-400 mt-1 max-w-2xl">{{ project.description }}</p>
+      <p class="text-xs text-slate-500 mt-2">
+        {{ project.startDate }} → {{ project.endDate }}
+      </p>
+    </div>
+    <button (click)="deleteProject()"
+      class="px-4 py-2 rounded-lg border border-red-500/30 text-red-300 hover:bg-red-500/10 transition text-sm">
+      Delete Project
+    </button>
+  </div>
+
+  <div class="grid grid-cols-1 sm:grid-cols-3 gap-6 mb-8">
+    <div class="glass p-6 rounded-2xl">
+      <h3 class="text-sm font-medium text-slate-400 mb-2">Sprints</h3>
+      <div class="text-3xl font-bold text-slate-100">{{ project.totalSprints }}</div>
+    </div>
+    <div class="glass p-6 rounded-2xl">
+      <h3 class="text-sm font-medium text-slate-400 mb-2">Members</h3>
+      <div class="text-3xl font-bold text-slate-100">{{ project.totalMembers }}</div>
+    </div>
+    <div class="glass p-6 rounded-2xl">
+      <h3 class="text-sm font-medium text-slate-400 mb-2">User Stories</h3>
+      <div class="text-3xl font-bold text-slate-100">{{ stories.length }}</div>
+    </div>
+  </div>
+
+  <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+    <div class="glass p-6 rounded-2xl lg:col-span-2">
+      <h2 class="text-xl font-semibold text-slate-100 mb-4">Backlog</h2>
+      @if (stories.length === 0) {
+        <p class="text-slate-400 text-sm">No user stories yet.</p>
+      } @else {
+        <div class="space-y-3">
+          @for (story of stories; track story.id) {
+            <div class="p-4 rounded-xl bg-slate-900/40 border border-white/5">
+              <p class="text-slate-100 text-sm">{{ story.description }}</p>
+              <div class="mt-2 flex gap-2">
+                <span class="text-xs px-2 py-0.5 rounded-full bg-primary/15 text-primary">{{ pretty(story.priority) }}</span>
+                <span class="text-xs px-2 py-0.5 rounded-full bg-slate-700/50 text-slate-300">{{ pretty(story.status) }}</span>
+              </div>
+            </div>
+          }
+        </div>
+      }
+    </div>
+
+    <div class="space-y-6">
+      <div class="glass p-6 rounded-2xl">
+        <h2 class="text-lg font-semibold text-slate-100 mb-4">Epics</h2>
+        @if (epics.length === 0) {
+          <p class="text-slate-400 text-sm">No epics yet.</p>
+        } @else {
+          <ul class="space-y-2 text-sm text-slate-300">
+            @for (epic of epics; track epic.id) {
+              <li class="flex items-center gap-2"><span>📦</span> {{ epic.title }}</li>
+            }
+          </ul>
+        }
+      </div>
+
+      <div class="glass p-6 rounded-2xl">
+        <h2 class="text-lg font-semibold text-slate-100 mb-4">Sprints</h2>
+        @if (sprints.length === 0) {
+          <p class="text-slate-400 text-sm">No sprints yet.</p>
+        } @else {
+          <ul class="space-y-3">
+            @for (sprint of sprints; track sprint.id) {
+              <li class="p-3 rounded-xl bg-slate-900/40 border border-white/5">
+                <p class="text-slate-100 text-sm font-medium">{{ sprint.goal }}</p>
+                <span class="text-xs px-2 py-0.5 rounded-full bg-slate-700/50 text-slate-300">{{ pretty(sprint.status) }}</span>
+              </li>
+            }
+          </ul>
+        }
+      </div>
+    </div>
+  </div>
+}
