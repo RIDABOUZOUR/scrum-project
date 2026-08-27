@@ -4,6 +4,7 @@ WORKDIR /app
 COPY pom.xml .
 COPY .mvn .mvn
 COPY mvnw .
+COPY lombok.config .
 # Pre-fetch dependencies to improve build caching
 RUN ./mvnw dependency:go-offline -B
 COPY src ./src
