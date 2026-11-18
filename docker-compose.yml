@@ -37,6 +37,9 @@ services:
       - JWT_SECRET=${JWT_SECRET:-super-secret-key-that-should-be-changed-in-production-256-bits}
       - JWT_EXPIRATION=${JWT_EXPIRATION:-86400000}
       - CORS_ALLOWED_ORIGINS=${CORS_ALLOWED_ORIGINS:-http://localhost}
+      - ADMIN_USERNAME=${ADMIN_USERNAME:-}
+      - ADMIN_PASSWORD=${ADMIN_PASSWORD:-}
+      - ADMIN_EMAIL=${ADMIN_EMAIL:-}
     healthcheck:
       test: ["CMD", "curl", "-f", "http://localhost:8080/actuator/health"]
       interval: 30s

@@ -7,12 +7,15 @@ import org.example.scrumproject.dto.task.TaskResponseDto;
 import org.example.scrumproject.dto.user.UserDetailsDto;
 import org.example.scrumproject.dto.user.UserRequestDto;
 import org.example.scrumproject.dto.user.UserResponseDto;
+import org.example.scrumproject.dto.user.UserSummaryDto;
+import org.example.scrumproject.entity.User;
 import org.example.scrumproject.service.TaskService;
 import org.example.scrumproject.service.UserService;
 import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -25,18 +28,21 @@ public class UserController {
     private final TaskService taskService;
 
     @PostMapping
+    @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<UserResponseDto> createUser(@Valid @RequestBody UserRequestDto userRequestDto) {
         UserResponseDto userResponseDto = service.addUser(userRequestDto);
         return ResponseEntity.status(HttpStatus.CREATED).body(userResponseDto);
     }
 
     @DeleteMapping("/{id}")
+    @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<Void> deleteUser(@PathVariable("id") Long id) {
         service.deleteUser(id);
         return ResponseEntity.noContent().build();
     }
 
     @PutMapping("/{id}")
+    @PreAuthorize("hasRole('ADMIN') or @projectSecurity.isSelf(#id)")
     public ResponseEntity<UserResponseDto> updateUser(
             @PathVariable("id") Long id,
             @Valid @RequestBody UserRequestDto dto) {
@@ -46,19 +52,26 @@ public class UserController {
     }
 
     @GetMapping
+    @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<PageResponseDTO<UserResponseDto>> getAllUsers(Pageable pageable) {
         return ResponseEntity.ok(service.getAllUsers(pageable));
     }
 
+    /** Id + username of every user, used to pick project members. Exposes no email. */
+    @GetMapping("/directory")
+    public ResponseEntity<List<UserSummaryDto>> getDirectory() {
+        return ResponseEntity.ok(service.getDirectory());
+    }
+
     @GetMapping("/{id}")
+    @PreAuthorize("hasRole('ADMIN') or @projectSecurity.isSelf(#id)")
     public ResponseEntity<UserDetailsDto> getUser(@PathVariable("id") Long id) {
         return ResponseEntity.ok(service.getUser(id));
     }
 
     @GetMapping("/me/tasks")
-    public ResponseEntity<List<TaskResponseDto>> getMyTasks() {
-        String username = SecurityContextHolder.getContext().getAuthentication().getName();
-        org.example.scrumproject.entity.User user = service.findEntityByUsername(username);
+    public ResponseEntity<List<TaskResponseDto>> getMyTasks(Authentication authentication) {
+        User user = service.findEntityByUsername(authentication.getName());
         return ResponseEntity.ok(taskService.getTasksForUser(user.getId()));
     }
 }

@@ -87,6 +87,14 @@ public class UserServiceImp implements UserService {
 
     @Override
     @Transactional(readOnly = true)
+    public java.util.List<org.example.scrumproject.dto.user.UserSummaryDto> getDirectory() {
+        return userRepository.findAll(org.springframework.data.domain.Sort.by("username")).stream()
+                .map(u -> new org.example.scrumproject.dto.user.UserSummaryDto(u.getId(), u.getUsername()))
+                .toList();
+    }
+
+    @Override
+    @Transactional(readOnly = true)
     public UserDetailsDto getUser(Long id) {
         return mapper.toUserDetailsDto(self.findEntityById(id));
     }

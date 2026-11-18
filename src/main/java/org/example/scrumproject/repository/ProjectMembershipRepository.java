@@ -12,4 +12,6 @@ public interface ProjectMembershipRepository extends JpaRepository<ProjectMember
     List<ProjectMembership> findByProjectId(Long projectId);
     List<ProjectMembership> findByUserId(Long userId);
     Optional<ProjectMembership> findByProjectIdAndUserId(Long projectId, Long userId);
+    Optional<ProjectMembership> findByProjectIdAndUserUsername(Long projectId, String username);
+    boolean existsByProjectIdAndUserId(Long projectId, Long userId);
 }

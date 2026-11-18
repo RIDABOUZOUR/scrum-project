@@ -25,6 +25,7 @@ import java.util.List;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.argThat;
 import static org.mockito.Mockito.*;
 
 @RequiredArgsConstructor
@@ -37,6 +38,10 @@ class ProjectServiceImpTest {
     private ProductBacklogService productBacklogService;
     @Mock
     private ProjectService self;
+    @Mock
+    private org.example.scrumproject.repository.UserRepository userRepository;
+    @Mock
+    private org.example.scrumproject.repository.ProjectMembershipRepository projectMembershipRepository;
     @InjectMocks
     private ProjectServiceImp service;
 
@@ -82,11 +87,13 @@ class ProjectServiceImpTest {
 
     @Test
     void testAddProject() {
+        org.example.scrumproject.entity.User creator = org.example.scrumproject.entity.User.builder().id(7L).username("alice").build();
+        when(userRepository.findByUsername("alice")).thenReturn(java.util.Optional.of(creator));
         when(mapper.toEntity(requestDTO)).thenReturn(project);
         when(repository.save(project)).thenReturn(project);
         when(mapper.toResponseDto(project)).thenReturn(responseDTO);
 
-        ProjectResponseDto result = service.addProject(requestDTO);
+        ProjectResponseDto result = service.addProject(requestDTO, "alice");
 
         assertThat(result).isNotNull();
         assertThat(result.getId()).isEqualTo(1L);
@@ -95,6 +102,10 @@ class ProjectServiceImpTest {
         verify(repository).save(project);
         verify(productBacklogService).createProductBacklog(any(Project.class));
         verify(mapper).toResponseDto(project);
+        // The creator becomes PRODUCT_OWNER of the new project
+        verify(projectMembershipRepository).save(argThat(m ->
+                m.getUser() == creator && m.getProject() == project
+                        && m.getRoles().contains(org.example.scrumproject.enums.Role.PRODUCT_OWNER)));
     }
 
     @Test

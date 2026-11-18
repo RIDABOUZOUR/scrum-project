@@ -13,6 +13,8 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
+import java.util.Optional;
+
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.*;
 
@@ -26,9 +28,6 @@ class SprintBacklogServiceImplTest {
     @Mock
     private UserStoryService userStoryService;
 
-    @Mock
-    private SprintBacklogService self;
-
     private SprintBacklogServiceImpl sprintBacklogService;
 
     private Sprint sprint;
@@ -40,8 +39,7 @@ class SprintBacklogServiceImplTest {
         sprintBacklogService = new SprintBacklogServiceImpl(
                 sprintBacklogRepository,
                 sprintMapper,
-                userStoryService,
-                self
+                userStoryService
         );
 
         sprint = new Sprint();
@@ -59,27 +57,38 @@ class SprintBacklogServiceImplTest {
 
     @Test
     void getSprintBacklog_Success() {
-        when(self.findEntityBySprintId(1L)).thenReturn(backlog);
+        when(sprintBacklogRepository.findBySprintIdAndSprintProjectId(1L, 1L)).thenReturn(Optional.of(backlog));
         when(sprintMapper.toBacklogResponseDto(backlog)).thenReturn(new SprintBacklogResponseDto());
 
-        SprintBacklogResponseDto result = sprintBacklogService.getSprintBacklog(1L);
+        SprintBacklogResponseDto result = sprintBacklogService.getSprintBacklog(1L, 1L);
 
         assertThat(result).isNotNull();
-        verify(self).findEntityBySprintId(1L);
+        verify(sprintBacklogRepository).findBySprintIdAndSprintProjectId(1L, 1L);
     }
 
     @Test
     void addStoryToBacklog_Success() {
-        when(self.findEntityBySprintId(1L)).thenReturn(backlog);
-        when(userStoryService.findEntityById(1L)).thenReturn(story);
+        when(sprintBacklogRepository.findBySprintIdAndSprintProjectId(1L, 1L)).thenReturn(Optional.of(backlog));
+        when(userStoryService.findEntityInProject(1L, 1L)).thenReturn(story);
         when(sprintBacklogRepository.save(backlog)).thenReturn(backlog);
         when(sprintMapper.toBacklogResponseDto(backlog)).thenReturn(new SprintBacklogResponseDto());
 
-        SprintBacklogResponseDto result = sprintBacklogService.addStoryToBacklog(1L, 1L);
+        SprintBacklogResponseDto result = sprintBacklogService.addStoryToBacklog(1L, 1L, 1L);
 
         assertThat(result).isNotNull();
         assertThat(story.getSprintBacklog()).isEqualTo(backlog);
         assertThat(story.getStatus()).isEqualTo(Status.IN_PROGRESS);
         verify(sprintBacklogRepository).save(backlog);
+    }
+
+    @Test
+    void addStoryToBacklog_StoryFromOtherProject_Rejected() {
+        when(sprintBacklogRepository.findBySprintIdAndSprintProjectId(1L, 1L)).thenReturn(Optional.of(backlog));
+        when(userStoryService.findEntityInProject(1L, 99L))
+                .thenThrow(new org.example.scrumproject.exception.UserStoryNotFoundException("not in project"));
+
+        org.assertj.core.api.Assertions.assertThatThrownBy(() -> sprintBacklogService.addStoryToBacklog(1L, 1L, 99L))
+                .isInstanceOf(org.example.scrumproject.exception.UserStoryNotFoundException.class);
+        verify(sprintBacklogRepository, never()).save(any());
     }
 }

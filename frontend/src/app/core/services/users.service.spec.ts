@@ -26,6 +26,13 @@ describe('UsersService', () => {
     req.flush({ content: [], page: 0, size: 100, totalElements: 0, totalPages: 0 });
   });
 
+  it('loads the user directory', () => {
+    service.directory().subscribe((users) => expect(users[0].username).toBe('bob'));
+    const req = httpMock.expectOne(`${base}/directory`);
+    expect(req.request.method).toBe('GET');
+    req.flush([{ id: 7, username: 'bob' }]);
+  });
+
   it('updates a user with password', () => {
     service.update(7, { username: 'bob', email: 'b@c.d', password: 'secret12' }).subscribe();
     const req = httpMock.expectOne(`${base}/7`);

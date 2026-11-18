@@ -2,7 +2,7 @@ import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { environment } from '../../../environments/environment';
-import { Page, Task, User, UserDetails, UserRequest } from '../models/domain';
+import { Page, Task, User, UserDetails, UserRequest, UserSummary } from '../models/domain';
 
 @Injectable({ providedIn: 'root' })
 export class UsersService {
@@ -14,6 +14,11 @@ export class UsersService {
     return this.http.get<Page<User>>(this.base, {
       params: { page: page.toString(), size: size.toString() },
     });
+  }
+
+  /** Id + username of all users (available to any authenticated user). */
+  directory(): Observable<UserSummary[]> {
+    return this.http.get<UserSummary[]>(`${this.base}/directory`);
   }
 
   get(id: number | string): Observable<UserDetails> {

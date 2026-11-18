@@ -8,6 +8,28 @@ This document provides a comprehensive list of all API endpoints available in th
 
 All endpoints below are prefixed with `/api`.
 
+## Permissions
+
+Every endpoint except `/api/auth/login` and `/api/auth/register` requires a JWT. System admins (`ROLE_ADMIN`) pass every check below. A denied request returns **403**. A resource that does not belong to the project in the URL returns **404**.
+
+| Resource | Read | Write |
+|---|---|---|
+| `GET /api/users`, `POST /api/users`, `DELETE /api/users/{id}` | admin | admin |
+| `GET/PUT /api/users/{id}` | admin or the user themself | admin or the user themself |
+| `GET /api/users/directory` (id + username only) | any authenticated user | — |
+| `GET /api/projects` | only the projects you are a member of (admins see all) | — |
+| `POST /api/projects` | — | any authenticated user; the creator becomes `PRODUCT_OWNER` |
+| Project `PUT` / `DELETE` | — | `PRODUCT_OWNER` |
+| Project details, backlog, epics, stories, sprints, tasks | any project member | — |
+| Members (`/projects/{id}/members`) | — | `PRODUCT_OWNER` or `SCRUM_MASTER` |
+| Epics: create / update / delete | — | `PRODUCT_OWNER` or `SCRUM_MASTER` |
+| User stories: create / delete | — | `PRODUCT_OWNER` or `SCRUM_MASTER` |
+| User stories: update (e.g. status on the board) | — | any project member |
+| Sprints and sprint backlog: all writes | — | `PRODUCT_OWNER` or `SCRUM_MASTER` |
+| Tasks: all writes | — | any project member; assignee must be a project member |
+
+**First admin:** set `ADMIN_USERNAME`, `ADMIN_PASSWORD` (at least 12 characters) and `ADMIN_EMAIL`. The account is created at startup if that username does not exist yet.
+
 ---
 
 ## 1. User Management (`/api/users`)

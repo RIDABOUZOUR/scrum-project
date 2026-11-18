@@ -100,6 +100,12 @@ export interface SprintBacklog {
   userStories?: UserStory[];
 }
 
+/** Public id + username only, returned by GET /api/users/directory. */
+export interface UserSummary {
+  id: number;
+  username: string;
+}
+
 export interface User {
   id: number;
   username: string;

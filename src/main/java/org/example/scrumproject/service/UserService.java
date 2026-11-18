@@ -11,6 +11,7 @@ public interface UserService {
     void deleteUser(Long id);
     UserResponseDto updateUser(Long id, UserRequestDto dto);
     PageResponseDTO<UserResponseDto> getAllUsers(Pageable pageable);
+    java.util.List<org.example.scrumproject.dto.user.UserSummaryDto> getDirectory();
     UserDetailsDto getUser(Long id);
     org.example.scrumproject.entity.User findEntityById(Long id);
     org.example.scrumproject.entity.User findEntityByUsername(String username);

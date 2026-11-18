@@ -11,7 +11,7 @@ import { SprintBacklogService } from '../../core/services/sprint-backlog.service
 import { UsersService } from '../../core/services/users.service';
 import { ToastService } from '../../core/services/toast.service';
 import { SpinnerComponent } from '../../shared/spinner/spinner.component';
-import { Epic, EpicDetails, ProjectDetails, Sprint, SprintBacklog, Task, User, UserStory } from '../../core/models/domain';
+import { Epic, EpicDetails, ProjectDetails, Sprint, SprintBacklog, Task, UserStory, UserSummary } from '../../core/models/domain';
 import { PRIORITY_OPTIONS, ROLE_OPTIONS, SPRINT_STATUS_OPTIONS, STATUS_OPTIONS } from '../../core/models/enums';
 
 @Component({
@@ -39,7 +39,7 @@ export class ProjectDetailComponent implements OnInit {
   stories: UserStory[] = [];
   epics: Epic[] = [];
   sprints: Sprint[] = [];
-  users: User[] = [];
+  users: UserSummary[] = [];
 
   backlogLoading = false;
   backlogError = '';
@@ -113,8 +113,8 @@ export class ProjectDetailComponent implements OnInit {
   }
 
   private loadUsers(): void {
-    this.usersService.list().subscribe({
-      next: (p) => (this.users = p.content ?? []),
+    this.usersService.directory().subscribe({
+      next: (users) => (this.users = users ?? []),
       error: () => {},
     });
   }

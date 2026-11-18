@@ -29,12 +29,22 @@ public class ProjectServiceImp implements ProjectService {
     private final ProjectService self;
 
     @Override
-    public ProjectResponseDto addProject(ProjectRequestDTO projectRequestDTO) {
+    public ProjectResponseDto addProject(ProjectRequestDTO projectRequestDTO, String creatorUsername) {
+        org.example.scrumproject.entity.User creator = userRepository.findByUsername(creatorUsername)
+                .orElseThrow(() -> new org.example.scrumproject.exception.UserNotFoundException("User not found with username: " + creatorUsername));
+
         Project project = mapper.toEntity(projectRequestDTO);
         Project savedProject = projectRepository.save(project);
-        
+
         productBacklogService.createProductBacklog(savedProject);
-        
+
+        // The creator owns the project: without this membership nobody but an admin could access it.
+        projectMembershipRepository.save(org.example.scrumproject.entity.ProjectMembership.builder()
+                .project(savedProject)
+                .user(creator)
+                .roles(new java.util.HashSet<>(java.util.Set.of(org.example.scrumproject.enums.Role.PRODUCT_OWNER)))
+                .build());
+
         return mapper.toResponseDto(savedProject);
     }
 
@@ -95,7 +105,16 @@ public class ProjectServiceImp implements ProjectService {
     @Override
     @Transactional(readOnly = true)
     public PageResponseDTO<ProjectResponseDto> getAllProjects(Pageable pageable) {
-        Page<Project> page = projectRepository.findAll(pageable);
+        return toPageResponse(projectRepository.findAll(pageable));
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public PageResponseDTO<ProjectResponseDto> getProjectsForUser(String username, Pageable pageable) {
+        return toPageResponse(projectRepository.findDistinctByMembershipsUserUsername(username, pageable));
+    }
+
+    private PageResponseDTO<ProjectResponseDto> toPageResponse(Page<Project> page) {
         PageResponseDTO<ProjectResponseDto> response = new PageResponseDTO<>();
         response.setContent(
                 page.getContent().stream()

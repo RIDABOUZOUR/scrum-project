@@ -8,11 +8,13 @@ import java.util.List;
 
 public interface SprintService {
     SprintResponseDto createSprint(Long projectId, SprintRequestDto dto);
-    SprintResponseDto startSprint(Long sprintId);
-    SprintResponseDto completeSprint(Long sprintId);
-    SprintResponseDto getSprint(Long sprintId);
+    SprintResponseDto startSprint(Long projectId, Long sprintId);
+    SprintResponseDto completeSprint(Long projectId, Long sprintId);
+    SprintResponseDto getSprint(Long projectId, Long sprintId);
     List<SprintResponseDto> getSprintsByProject(Long projectId);
-    SprintResponseDto updateSprint(Long sprintId, SprintRequestDto dto);
-    void deleteSprint(Long sprintId);
-    Sprint findEntityById(Long id);
+    SprintResponseDto updateSprint(Long projectId, Long sprintId, SprintRequestDto dto);
+    void deleteSprint(Long projectId, Long sprintId);
+
+    /** Returns the sprint only if it belongs to the given project, otherwise throws {@code SprintNotFoundException}. */
+    Sprint findEntityInProject(Long projectId, Long sprintId);
 }
