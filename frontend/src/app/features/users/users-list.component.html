@@ -1,0 +1,52 @@
+<div class="flex justify-between items-center mb-8">
+  <div>
+    <h1 class="text-2xl font-semibold text-slate-100">Users</h1>
+    <p class="text-slate-400 text-sm mt-1">Manage workspace accounts</p>
+  </div>
+  <button routerLink="/users/new"
+    class="px-4 py-2 rounded-lg font-medium bg-primary hover:bg-primary-hover transition text-white">
+    + New User
+  </button>
+</div>
+
+@if (loading) {
+  <div class="flex items-center gap-2 text-slate-400"><span class="spinner"></span> Loading…</div>
+}
+
+@if (error) {
+  <div class="mb-6 p-3 rounded-lg text-sm bg-red-500/10 border border-red-500/20 text-red-300">{{ error }}</div>
+}
+
+@if (!loading && !error) {
+  @if (users.length === 0) {
+    <div class="glass p-12 text-center text-slate-400">No users found.</div>
+  } @else {
+    <div class="glass overflow-hidden rounded-2xl">
+      <table class="w-full text-left">
+        <thead class="text-xs uppercase text-slate-400 border-b border-white/10">
+          <tr>
+            <th class="px-6 py-4">ID</th>
+            <th class="px-6 py-4">Username</th>
+            <th class="px-6 py-4">Email</th>
+            <th class="px-6 py-4 text-right">Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (user of users; track user.id) {
+            <tr class="border-b border-white/5 hover:bg-white/5">
+              <td class="px-6 py-4 text-slate-300">{{ user.id }}</td>
+              <td class="px-6 py-4 text-slate-100">{{ user.username }}</td>
+              <td class="px-6 py-4 text-slate-300">{{ user.email }}</td>
+              <td class="px-6 py-4 text-right space-x-2">
+                <button (click)="edit(user.id)"
+                  class="px-3 py-1 rounded-lg border border-white/10 text-slate-200 hover:bg-white/10 text-sm">Edit</button>
+                <button (click)="deleteUser(user.id)"
+                  class="px-3 py-1 rounded-lg border border-red-500/30 text-red-300 hover:bg-red-500/10 text-sm">Delete</button>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+}

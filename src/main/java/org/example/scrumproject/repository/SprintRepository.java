@@ -12,4 +12,5 @@ import java.util.Optional;
 public interface SprintRepository extends JpaRepository<Sprint, Long> {
     List<Sprint> findAllByProjectId(Long projectId);
     Optional<Sprint> findByProjectIdAndStatus(Long projectId, SprintStatus status);
+    Optional<Sprint> findByIdAndProjectId(Long id, Long projectId);
 }

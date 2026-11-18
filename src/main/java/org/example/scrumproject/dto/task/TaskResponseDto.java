@@ -14,4 +14,7 @@ public class TaskResponseDto {
     private Status status;
     private Long userStoryId;
     private Long assignedUserId;
+    private String userStoryDescription;
+    private Long projectId;
+    private String projectName;
 }

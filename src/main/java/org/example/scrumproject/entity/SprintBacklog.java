@@ -4,6 +4,7 @@ import jakarta.persistence.*;
 import lombok.*;
 
 import java.util.List;
+import java.util.ArrayList;
 
 @Entity
 @Getter
@@ -16,7 +17,7 @@ public class SprintBacklog {
     private Long id;
     @OneToMany(mappedBy = "sprintBacklog")
     @Builder.Default
-    private List<UserStory> userStories = new java.util.ArrayList<>();
+    private List<UserStory> userStories = new ArrayList<>();
     @OneToOne
     @JoinColumn(name = "sprint_id", nullable = false, unique = true)
     private Sprint sprint;

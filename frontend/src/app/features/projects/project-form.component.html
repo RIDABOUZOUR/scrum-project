@@ -1,0 +1,66 @@
+<header class="mb-8">
+  <a routerLink="/projects" class="text-sm text-primary hover:text-primary-hover transition">← Back to Projects</a>
+   <h1 class="text-2xl font-semibold text-slate-100 mt-2">{{ isEdit ? 'Edit Project' : 'New Project' }}</h1>
+   <p class="text-slate-400 text-sm mt-1">{{ isEdit ? 'Update project details' : 'Create a new Scrum project' }}</p>
+</header>
+
+@if (error) {
+  <div class="mb-6 p-3 rounded-lg text-sm bg-red-500/10 border border-red-500/20 text-red-300">
+    {{ error }}
+  </div>
+}
+
+<form [formGroup]="projectForm" (ngSubmit)="onSubmit()" class="glass p-8 rounded-2xl max-w-2xl">
+  <div class="mb-6">
+    <label for="name" class="block mb-2 text-sm font-medium text-slate-200">Project Name</label>
+    <input type="text" id="name" formControlName="name"
+      class="w-full px-4 py-3 rounded-lg bg-slate-900/60 border border-white/10 focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20 text-slate-100 transition"
+      [ngClass]="{ 'border-red-500': submitted && f['name'].errors }" />
+    @if (submitted && f['name'].errors) {
+      <div class="mt-1 text-xs text-red-400">
+        @if (f['name'].errors['required']) { Name is required }
+        @if (f['name'].errors['maxlength']) { Name must be 100 characters or less }
+      </div>
+    }
+  </div>
+
+  <div class="mb-6">
+    <label for="description" class="block mb-2 text-sm font-medium text-slate-200">Description</label>
+    <textarea id="description" formControlName="description" rows="4"
+      class="w-full px-4 py-3 rounded-lg bg-slate-900/60 border border-white/10 focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20 text-slate-100 transition"
+      [ngClass]="{ 'border-red-500': submitted && f['description'].errors }"></textarea>
+    @if (submitted && f['description'].errors) {
+      <div class="mt-1 text-xs text-red-400">
+        @if (f['description'].errors['required']) { Description is required }
+        @if (f['description'].errors['maxlength']) { Description must be 500 characters or less }
+      </div>
+    }
+  </div>
+
+  <div class="grid grid-cols-1 sm:grid-cols-2 gap-6 mb-8">
+    <div>
+      <label for="startDate" class="block mb-2 text-sm font-medium text-slate-200">Start Date</label>
+      <input type="date" id="startDate" formControlName="startDate" [min]="today"
+        class="w-full px-4 py-3 rounded-lg bg-slate-900/60 border border-white/10 focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20 text-slate-100 transition"
+        [ngClass]="{ 'border-red-500': submitted && f['startDate'].errors }" />
+      @if (submitted && f['startDate'].errors) {
+        <div class="mt-1 text-xs text-red-400">Start date is required</div>
+      }
+    </div>
+    <div>
+      <label for="endDate" class="block mb-2 text-sm font-medium text-slate-200">End Date</label>
+      <input type="date" id="endDate" formControlName="endDate" [min]="startDateValue || today"
+        class="w-full px-4 py-3 rounded-lg bg-slate-900/60 border border-white/10 focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20 text-slate-100 transition"
+        [ngClass]="{ 'border-red-500': submitted && f['endDate'].errors }" />
+      @if (submitted && f['endDate'].errors) {
+        <div class="mt-1 text-xs text-red-400">End date is required</div>
+      }
+    </div>
+  </div>
+
+  <button [disabled]="loading"
+    class="w-full sm:w-auto flex items-center justify-center px-6 py-3 rounded-lg font-medium bg-primary hover:bg-primary-hover hover:-translate-y-px transition text-white disabled:opacity-60 disabled:cursor-not-allowed">
+    @if (loading) { <span class="spinner"></span> }
+    {{ isEdit ? 'Save Changes' : 'Create Project' }}
+  </button>
+</form>

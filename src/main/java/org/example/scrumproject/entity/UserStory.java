@@ -18,7 +18,12 @@ public class UserStory {
     private Long id;
 
     private String description;
+
+    // Stored by name: ORDINAL storage silently corrupts data if the enum is reordered
+    @Enumerated(EnumType.STRING)
     private Priority priority;
+
+    @Enumerated(EnumType.STRING)
     private Status status;
 
     @ManyToOne

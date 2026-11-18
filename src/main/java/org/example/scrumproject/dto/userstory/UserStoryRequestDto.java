@@ -4,6 +4,7 @@ import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Pattern;
 import lombok.*;
 import org.example.scrumproject.enums.Priority;
+import org.example.scrumproject.enums.Status;
 
 @Getter
 @Setter
@@ -18,6 +19,8 @@ public class UserStoryRequestDto {
     private String description;
     
     private Priority priority;
+    
+    private Status status;
     
     private Long epicId;
 }

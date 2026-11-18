@@ -1,0 +1,46 @@
+<header class="flex justify-between items-center mb-8">
+  <div>
+    <h1 class="text-2xl font-semibold text-slate-100">Projects</h1>
+    <p class="text-slate-400 text-sm mt-1">Manage your Scrum projects</p>
+  </div>
+  <button routerLink="/projects/new"
+    class="px-4 py-2 rounded-lg font-medium bg-primary hover:bg-primary-hover hover:-translate-y-px transition text-white">
+    + New Project
+  </button>
+</header>
+
+@if (loading) {
+  <div class="flex items-center gap-2 text-slate-400">
+    <app-spinner /> Loading projects…
+  </div>
+}
+
+@if (!loading) {
+  @if (projects.length === 0) {
+    <div class="glass p-12 text-center text-slate-400">
+      <p class="mb-4">No projects yet.</p>
+      <button routerLink="/projects/new"
+        class="px-4 py-2 rounded-lg font-medium bg-primary hover:bg-primary-hover transition text-white">
+        + New Project
+      </button>
+    </div>
+  } @else {
+    <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
+      @for (project of projects; track project.id) {
+        <div class="glass p-5 rounded-xl hover:border-primary/40 transition border border-transparent flex flex-col">
+          <button (click)="open(project.id)" class="text-left">
+            <h3 class="font-semibold text-slate-100 mb-1">{{ project.name }}</h3>
+            <p class="text-sm text-slate-400 line-clamp-2">{{ project.description }}</p>
+          </button>
+          <div class="mt-3 flex items-center justify-between">
+            <span class="text-xs text-slate-500">{{ project.memberships?.length ?? 0 }} member(s)</span>
+            <button (click)="deleteProject(project)"
+              class="text-xs px-3 py-1 rounded-lg border border-red-500/30 text-red-300 hover:bg-red-500/10 transition">
+              Delete
+            </button>
+          </div>
+        </div>
+      }
+    </div>
+  }
+}

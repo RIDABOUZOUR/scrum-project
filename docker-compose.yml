@@ -1,0 +1,112 @@
+services:
+  database:
+    image: postgres:15-alpine
+    container_name: scrum_postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${DB_USERNAME:-scrum_user}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?Set DB_PASSWORD in .env}
+      POSTGRES_DB: scrum_db
+    # No published port: only the backend reaches the database, over scrum_network.
+    # For local tools, use docker-compose.dev.yml (binds 127.0.0.1:5432).
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${DB_USERNAME:-scrum_user}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - scrum_network
+
+  backend:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: scrum_backend
+    restart: unless-stopped
+    depends_on:
+      database:
+        condition: service_healthy
+    environment:
+      # prod profile: Swagger off, no health details. Set SPRING_PROFILES_ACTIVE= (empty) to get Swagger.
+      - SPRING_PROFILES_ACTIVE=${SPRING_PROFILES_ACTIVE:-prod}
+      - DB_URL=jdbc:postgresql://database:5432/scrum_db
+      - DB_USERNAME=${DB_USERNAME:-scrum_user}
+      - DB_PASSWORD=${DB_PASSWORD:?Set DB_PASSWORD in .env}
+      - JWT_SECRET=${JWT_SECRET:?Set JWT_SECRET in .env (at least 32 bytes, e.g. openssl rand -base64 48)}
+      - JWT_EXPIRATION=${JWT_EXPIRATION:-900000}
+      - JWT_REFRESH_EXPIRATION=${JWT_REFRESH_EXPIRATION:-604800000}
+      - JWT_REFRESH_COOKIE_SECURE=${JWT_REFRESH_COOKIE_SECURE:-true}
+      - CORS_ALLOWED_ORIGINS=${CORS_ALLOWED_ORIGINS:-http://localhost}
+      - ADMIN_USERNAME=${ADMIN_USERNAME:-}
+      - ADMIN_PASSWORD=${ADMIN_PASSWORD:-}
+      - ADMIN_EMAIL=${ADMIN_EMAIL:-}
+    healthcheck:
+      # Actuator runs on the internal management port
+      test: ["CMD", "curl", "-f", "http://localhost:8081/actuator/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+    # No published port: the API is only reachable through Nginx (rate limiting, security headers,
+    # actuator blocked). For local debugging, use docker-compose.dev.yml (binds 127.0.0.1:8080).
+    networks:
+      - scrum_network
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: scrum_frontend
+    restart: unless-stopped
+    ports:
+      - "80:80"
+    volumes:
+      - ./nginx.conf:/etc/nginx/nginx.conf:ro
+      - ./nginx-security-headers.conf:/etc/nginx/snippets/security-headers.conf:ro
+    depends_on:
+      - backend
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "-T", "1", "http://localhost"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+    networks:
+      - scrum_network
+
+  # prometheus:
+  #   image: prom/prometheus:v2.45.0
+  #   container_name: scrum_prometheus
+  #   restart: unless-stopped
+  #   volumes:
+  #     - ./prometheus.yml:/etc/prometheus/prometheus.yml:ro
+  #     - prometheus_data:/prometheus
+  #   command:
+  #     - '--config.file=/etc/prometheus/prometheus.yml'
+  #     - '--storage.tsdb.path=/prometheus'
+  #   networks:
+  #     - scrum_network
+
+  # grafana:
+  #   image: grafana/grafana:10.0.3
+  #   container_name: scrum_grafana
+  #   restart: unless-stopped
+  #   ports:
+  #     - "3000:3000"
+  #   environment:
+  #     - GF_SECURITY_ADMIN_PASSWORD=${GRAFANA_ADMIN_PASSWORD:?Set GRAFANA_ADMIN_PASSWORD in .env}
+  #   volumes:
+  #     - grafana_data:/var/lib/grafana
+  #   depends_on:
+  #     - prometheus
+  #   networks:
+  #     - scrum_network
+
+networks:
+  scrum_network:
+    driver: bridge
+
+volumes:
+  postgres_data:
+  prometheus_data:
+  grafana_data:

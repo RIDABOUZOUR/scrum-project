@@ -8,7 +8,6 @@ import org.example.scrumproject.entity.Project;
 import org.example.scrumproject.exception.ProductBacklogNotFoundException;
 import org.example.scrumproject.mapper.ProductBacklogMapper;
 import org.example.scrumproject.repository.ProductBacklogRepository;
-import org.springframework.context.annotation.Lazy;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -20,8 +19,6 @@ public class ProductBacklogServiceImpl implements ProductBacklogService {
     private final ProductBacklogRepository productBacklogRepository;
     private final ProductBacklogMapper mapper;
 
-    @Lazy
-    private final ProductBacklogService self;
 
     @Override
     @Transactional(readOnly = true)
@@ -50,6 +47,6 @@ public class ProductBacklogServiceImpl implements ProductBacklogService {
     }
 
     private ProductBacklog findBacklogByProjectId(Long projectId) {
-        return self.findEntityByProjectId(projectId);
+        return findEntityByProjectId(projectId);
     }
 }

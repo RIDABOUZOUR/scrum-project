@@ -1,0 +1,91 @@
+<div class="flex flex-col h-screen overflow-hidden bg-[#0e1015]">
+  <!-- Top Header -->
+  <header class="h-14 surface flex items-center justify-between px-6 border-b border-white/5 shrink-0 z-10 shadow-sm">
+    <div class="flex items-center gap-4">
+      <div class="w-8 h-8 rounded bg-primary flex items-center justify-center font-bold text-white text-lg">
+        S
+      </div>
+      <h1 class="text-lg font-semibold text-slate-100 m-0">ScrumProject</h1>
+    </div>
+    
+    <div class="flex items-center gap-4">
+      <!-- Search Mockup -->
+      <div class="relative hidden md:block">
+        <input type="text" placeholder="Search..." 
+          class="bg-[#0e1015] border border-white/10 rounded-md py-1.5 px-3 text-sm text-slate-200 placeholder-slate-500 focus:outline-none focus:border-primary w-64 transition-colors" />
+      </div>
+      
+      <!-- User Profile -->
+      @if (currentUser) {
+        <a routerLink="/profile" class="flex items-center gap-2 hover:opacity-80 transition cursor-pointer">
+          <div class="w-8 h-8 rounded-full bg-primary flex items-center justify-center font-medium text-sm text-white">
+            {{ currentUser.username.charAt(0).toUpperCase() }}
+          </div>
+        </a>
+      }
+    </div>
+  </header>
+
+  <div class="flex flex-1 overflow-hidden">
+    <!-- Sidebar Navigation -->
+    <aside class="w-64 surface flex flex-col border-r border-white/5 shrink-0 z-0">
+      <div class="px-4 py-6">
+        <div class="text-xs font-semibold text-slate-500 uppercase tracking-wider mb-3 px-2">Workspace</div>
+        <ul class="list-none space-y-1 m-0 p-0">
+          <li>
+            <a routerLink="/dashboard" routerLinkActive="bg-[#242731] text-slate-100" [routerLinkActiveOptions]="{exact: true}"
+              class="flex items-center gap-3 px-3 py-2 rounded-md text-slate-400 hover:bg-[#242731] hover:text-slate-200 transition-colors text-sm font-medium">
+              <span class="w-5 flex justify-center">📊</span> Dashboard
+            </a>
+          </li>
+          <li>
+            <a routerLink="/projects" routerLinkActive="bg-[#242731] text-slate-100"
+              class="flex items-center gap-3 px-3 py-2 rounded-md text-slate-400 hover:bg-[#242731] hover:text-slate-200 transition-colors text-sm font-medium">
+              <span class="w-5 flex justify-center">📁</span> Projects
+            </a>
+          </li>
+          <li>
+            <a routerLink="/my-tasks" routerLinkActive="bg-[#242731] text-slate-100"
+              class="flex items-center gap-3 px-3 py-2 rounded-md text-slate-400 hover:bg-[#242731] hover:text-slate-200 transition-colors text-sm font-medium">
+              <span class="w-5 flex justify-center">✅</span> My Tasks
+            </a>
+          </li>
+        </ul>
+      </div>
+
+      <div class="px-4 py-2">
+        <div class="text-xs font-semibold text-slate-500 uppercase tracking-wider mb-3 px-2">Settings</div>
+        <ul class="list-none space-y-1 m-0 p-0">
+          <li>
+            <a routerLink="/profile" routerLinkActive="bg-[#242731] text-slate-100"
+              class="flex items-center gap-3 px-3 py-2 rounded-md text-slate-400 hover:bg-[#242731] hover:text-slate-200 transition-colors text-sm font-medium">
+              <span class="w-5 flex justify-center">👤</span> Profile
+            </a>
+          </li>
+          @if (isAdmin) {
+            <li>
+              <a routerLink="/users" routerLinkActive="bg-[#242731] text-slate-100"
+                class="flex items-center gap-3 px-3 py-2 rounded-md text-slate-400 hover:bg-[#242731] hover:text-slate-200 transition-colors text-sm font-medium">
+                <span class="w-5 flex justify-center">👥</span> Users
+              </a>
+            </li>
+          }
+        </ul>
+      </div>
+
+      <div class="mt-auto p-4 border-t border-white/5">
+        <button (click)="logout()"
+          class="w-full flex items-center gap-3 px-3 py-2 rounded-md text-slate-400 hover:bg-danger/10 hover:text-danger transition-colors text-sm font-medium text-left">
+          <span class="w-5 flex justify-center">🚪</span> Logout
+        </button>
+      </div>
+    </aside>
+
+    <!-- Main Content Area -->
+    <main class="flex-1 overflow-y-auto bg-[#0e1015]">
+      <div class="p-8 max-w-7xl mx-auto w-full">
+        <router-outlet />
+      </div>
+    </main>
+  </div>
+</div>

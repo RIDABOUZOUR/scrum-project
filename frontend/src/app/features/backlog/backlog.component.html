@@ -1,0 +1,75 @@
+<header class="mb-8">
+  <a [routerLink]="['/projects', id]" class="text-sm text-primary hover:text-primary-hover transition">← Back to Project</a>
+  <h1 class="text-2xl font-semibold text-slate-100 mt-1">Product Backlog</h1>
+  @if (project) {
+    <p class="text-slate-400 mt-1">{{ project.name }}</p>
+  }
+</header>
+
+@if (loading) {
+  <div class="flex items-center gap-2 text-slate-400"><app-spinner /> Loading…</div>
+}
+
+@if (!loading) {
+  <div class="flex flex-wrap items-center gap-3 mb-6">
+    <button (click)="openForm()" class="px-3 py-1.5 rounded-lg text-sm bg-primary hover:bg-primary-hover text-white">+ Story</button>
+    <select [(ngModel)]="filterPriority"
+      class="px-3 py-2 rounded-lg bg-slate-900/50 border border-white/10 text-slate-100 text-sm">
+      <option value="">All priorities</option>
+      @for (p of priorityOptions; track p) { <option [value]="p">{{ pretty(p) }}</option> }
+    </select>
+    <select [(ngModel)]="filterStatus"
+      class="px-3 py-2 rounded-lg bg-slate-900/50 border border-white/10 text-slate-100 text-sm">
+      <option value="">All statuses</option>
+      @for (s of statusOptions; track s) { <option [value]="s">{{ pretty(s) }}</option> }
+    </select>
+  </div>
+
+  @if (showForm) {
+    <div class="mb-4 p-4 rounded-xl bg-slate-900/40 border border-white/5 space-y-3">
+      <div class="grid grid-cols-1 gap-2">
+        <input [(ngModel)]="newRole" type="text" placeholder="As a <type of user> (e.g. developer)"
+          class="w-full px-3 py-2 rounded-lg bg-slate-900/50 border border-white/10 text-slate-100 focus:border-primary outline-none text-sm" />
+        <input [(ngModel)]="newWant" type="text" placeholder="I want <some goal or feature>"
+          class="w-full px-3 py-2 rounded-lg bg-slate-900/50 border border-white/10 text-slate-100 focus:border-primary outline-none text-sm" />
+        <input [(ngModel)]="newBenefit" type="text" placeholder="So that <some benefit or reason>"
+          class="w-full px-3 py-2 rounded-lg bg-slate-900/50 border border-white/10 text-slate-100 focus:border-primary outline-none text-sm" />
+      </div>
+      @if (storyPreview) {
+        <p class="text-xs text-slate-400">Preview: <span class="text-slate-200">{{ storyPreview }}</span></p>
+      }
+      @if (storyError) {
+        <p class="text-xs text-red-300">{{ storyError }}</p>
+      }
+      <div class="flex flex-wrap gap-3">
+        <select [(ngModel)]="newPriority"
+          class="px-3 py-2 rounded-lg bg-slate-900/50 border border-white/10 text-slate-100 text-sm">
+          @for (p of priorityOptions; track p) { <option [value]="p">{{ pretty(p) }}</option> }
+        </select>
+        <select [(ngModel)]="newEpicId"
+          class="px-3 py-2 rounded-lg bg-slate-900/50 border border-white/10 text-slate-100 text-sm">
+          <option [ngValue]="null">No Epic</option>
+          @for (e of epics; track e.id) { <option [ngValue]="e.id">{{ e.title }}</option> }
+        </select>
+        <button (click)="save()" class="px-3 py-2 rounded-lg bg-primary hover:bg-primary-hover text-white text-sm">Save</button>
+        <button (click)="showForm = false" class="px-3 py-2 rounded-lg border border-white/10 text-slate-200 text-sm">Cancel</button>
+      </div>
+    </div>
+  }
+
+  @if (filtered.length === 0) {
+    <div class="glass p-6 rounded-2xl text-slate-400 text-sm">No user stories match the filters.</div>
+  } @else {
+    <div class="glass p-6 rounded-2xl space-y-2">
+      @for (story of filtered; track story.id) {
+        <div class="flex items-center justify-between gap-3 p-3 rounded-xl bg-slate-900/40 border border-white/5">
+          <p class="text-slate-100 text-sm flex-1">{{ story.description }}</p>
+          <span class="text-xs px-2 py-0.5 rounded-full bg-primary/15 text-primary">{{ pretty(story.priority) }}</span>
+          <span class="text-xs px-2 py-0.5 rounded-full bg-slate-700/50 text-slate-300">{{ pretty(story.status) }}</span>
+          @if (story.epicTitle) { <span class="text-xs text-slate-400">📦 {{ story.epicTitle }}</span> }
+          <button (click)="delete(story)" class="text-xs text-red-300 hover:text-red-200">Delete</button>
+        </div>
+      }
+    </div>
+  }
+}

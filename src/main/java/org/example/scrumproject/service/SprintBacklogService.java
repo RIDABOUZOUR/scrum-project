@@ -6,7 +6,11 @@ import org.example.scrumproject.entity.SprintBacklog;
 
 public interface SprintBacklogService {
     SprintBacklog createSprintBacklog(Sprint sprint);
-    SprintBacklog findEntityBySprintId(Long sprintId);
-    SprintBacklogResponseDto getSprintBacklog(Long sprintId);
-    SprintBacklogResponseDto addStoryToBacklog(Long sprintId, Long storyId);
+
+    /** Returns the backlog only if its sprint belongs to the given project, otherwise throws {@code SprintBacklogNotFoundException}. */
+    SprintBacklog findEntityInProject(Long projectId, Long sprintId);
+
+    SprintBacklogResponseDto getSprintBacklog(Long projectId, Long sprintId);
+    SprintBacklogResponseDto addStoryToBacklog(Long projectId, Long sprintId, Long storyId);
+    SprintBacklogResponseDto removeStoryFromBacklog(Long projectId, Long sprintId, Long storyId);
 }

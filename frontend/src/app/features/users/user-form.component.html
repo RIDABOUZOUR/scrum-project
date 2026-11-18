@@ -1,0 +1,51 @@
+<header class="mb-8">
+  <a routerLink="/users" class="text-sm text-primary hover:text-primary-hover transition">← Back to Users</a>
+</header>
+
+<h1 class="text-2xl font-semibold text-slate-100 mb-6">
+  {{ isEdit ? 'Edit User' : 'New User' }}
+</h1>
+
+@if (error) {
+  <div class="mb-6 p-3 rounded-lg text-sm bg-red-500/10 border border-red-500/20 text-red-300">{{ error }}</div>
+}
+
+<form [formGroup]="form" (ngSubmit)="onSubmit()" class="glass p-6 rounded-2xl max-w-lg space-y-4">
+  <div>
+    <label class="block text-sm text-slate-300 mb-1">Username</label>
+    <input formControlName="username" type="text"
+      class="w-full px-3 py-2 rounded-lg bg-slate-900/50 border border-white/10 text-slate-100 focus:border-primary outline-none" />
+    @if (submitted && f['username'].errors) {
+      <p class="text-xs text-red-300 mt-1">Username is required (max 50 chars).</p>
+    }
+  </div>
+
+  <div>
+    <label class="block text-sm text-slate-300 mb-1">Email</label>
+    <input formControlName="email" type="email"
+      class="w-full px-3 py-2 rounded-lg bg-slate-900/50 border border-white/10 text-slate-100 focus:border-primary outline-none" />
+    @if (submitted && f['email'].errors) {
+      <p class="text-xs text-red-300 mt-1">A valid email is required.</p>
+    }
+  </div>
+
+  <div>
+    <label class="block text-sm text-slate-300 mb-1">
+      Password {{ isEdit ? '(leave blank to keep unchanged)' : '' }}
+    </label>
+    <input formControlName="password" type="password"
+      class="w-full px-3 py-2 rounded-lg bg-slate-900/50 border border-white/10 text-slate-100 focus:border-primary outline-none" />
+    @if (submitted && f['password'].errors) {
+      <p class="text-xs text-red-300 mt-1">Password must be at least 8 characters.</p>
+    }
+  </div>
+
+  <div class="flex gap-3 pt-2">
+    <button type="submit" [disabled]="loading"
+      class="px-4 py-2 rounded-lg font-medium bg-primary hover:bg-primary-hover transition text-white disabled:opacity-50">
+      {{ loading ? 'Saving…' : 'Save' }}
+    </button>
+    <a routerLink="/users"
+      class="px-4 py-2 rounded-lg border border-white/10 text-slate-200 hover:bg-white/5 transition">Cancel</a>
+  </div>
+</form>

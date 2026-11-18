@@ -1,0 +1,382 @@
+<header class="mb-8 flex justify-between items-center">
+  <a routerLink="/projects" class="text-sm text-primary hover:text-primary-hover transition">← Back to Projects</a>
+  <div class="flex gap-2">
+    <button (click)="editProject()"
+      class="px-4 py-2 rounded-lg border border-white/10 text-slate-200 hover:bg-white/5 transition text-sm">Edit Project</button>
+    <button (click)="deleteProject()"
+      class="px-4 py-2 rounded-lg border border-red-500/30 text-red-300 hover:bg-red-500/10 transition text-sm">Delete Project</button>
+  </div>
+</header>
+
+@if (loading) {
+  <div class="flex items-center gap-2 text-slate-400"><app-spinner /> Loading project…</div>
+}
+
+@if (project) {
+  <div class="flex justify-between items-start mb-8">
+  <div>
+    <h1 class="text-2xl font-semibold text-slate-100">{{ project.name }}</h1>
+    <p class="text-slate-400 mt-1 max-w-2xl">{{ project.description }}</p>
+    <p class="text-xs text-slate-500 mt-2">{{ project.startDate }} → {{ project.endDate }}</p>
+    <a [routerLink]="['/projects', id, 'backlog']" class="text-xs text-primary hover:text-primary-hover">View full backlog →</a>
+  </div>
+  </div>
+
+  <div class="grid grid-cols-1 sm:grid-cols-3 gap-6 mb-8">
+    <div class="glass p-6 rounded-2xl">
+      <h3 class="text-sm font-medium text-slate-400 mb-2">Sprints</h3>
+      <div class="text-3xl font-bold text-slate-100">{{ project.totalSprints }}</div>
+    </div>
+    <div class="glass p-6 rounded-2xl">
+      <h3 class="text-sm font-medium text-slate-400 mb-2">Members</h3>
+      <div class="text-3xl font-bold text-slate-100">{{ project.totalMembers }}</div>
+    </div>
+    <div class="glass p-6 rounded-2xl">
+      <h3 class="text-sm font-medium text-slate-400 mb-2">User Stories</h3>
+      <div class="text-3xl font-bold text-slate-100">{{ stories.length }}</div>
+    </div>
+  </div>
+
+  <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+    <!-- Backlog / Stories -->
+    <div class="glass p-6 rounded-2xl lg:col-span-2">
+      <div class="flex justify-between items-center mb-4">
+        <h2 class="text-xl font-semibold text-slate-100">Backlog</h2>
+        <button (click)="openStoryForm()"
+          class="px-3 py-1.5 rounded-lg text-sm bg-primary hover:bg-primary-hover transition text-white">+ Story</button>
+      </div>
+
+      @if (showStoryForm) {
+        <div class="mb-4 p-4 rounded-xl bg-slate-900/40 border border-white/5 space-y-3">
+          <div class="grid grid-cols-1 gap-2">
+            <input [(ngModel)]="newStoryRole" type="text" placeholder="As a <type of user> (e.g. developer)"
+              class="w-full px-3 py-2 rounded-lg bg-slate-900/50 border border-white/10 text-slate-100 focus:border-primary outline-none text-sm" />
+            <input [(ngModel)]="newStoryWant" type="text" placeholder="I want <some goal or feature>"
+              class="w-full px-3 py-2 rounded-lg bg-slate-900/50 border border-white/10 text-slate-100 focus:border-primary outline-none text-sm" />
+            <input [(ngModel)]="newStoryBenefit" type="text" placeholder="So that <some benefit or reason>"
+              class="w-full px-3 py-2 rounded-lg bg-slate-900/50 border border-white/10 text-slate-100 focus:border-primary outline-none text-sm" />
+          </div>
+          @if (storyPreview) {
+            <p class="text-xs text-slate-400">Preview: <span class="text-slate-200">{{ storyPreview }}</span></p>
+          }
+          @if (storyError) {
+            <p class="text-xs text-red-300">{{ storyError }}</p>
+          }
+          <div class="flex flex-wrap gap-3">
+            <select [(ngModel)]="newStoryPriority"
+              class="px-3 py-2 rounded-lg bg-slate-900/50 border border-white/10 text-slate-100 text-sm">
+              @for (p of priorityOptions; track p) { <option [value]="p">{{ pretty(p) }}</option> }
+            </select>
+            <select [(ngModel)]="newStoryEpicId"
+              class="px-3 py-2 rounded-lg bg-slate-900/50 border border-white/10 text-slate-100 text-sm">
+              <option [ngValue]="null">No Epic</option>
+              @for (e of epics; track e.id) { <option [ngValue]="e.id">{{ e.title }}</option> }
+            </select>
+            <button (click)="saveStory()" class="px-3 py-2 rounded-lg bg-primary hover:bg-primary-hover text-white text-sm">Save</button>
+            <button (click)="showStoryForm = false" class="px-3 py-2 rounded-lg border border-white/10 text-slate-200 text-sm">Cancel</button>
+          </div>
+        </div>
+      }
+
+      @if (backlogLoading) {
+        <div class="flex items-center gap-2 text-slate-400"><app-spinner /> Loading backlog…</div>
+      } @else if (backlogError) {
+        <div class="p-3 rounded-lg text-sm bg-red-500/10 border border-red-500/20 text-red-300">{{ backlogError }}</div>
+      } @else if (stories.length === 0) {
+        <p class="text-slate-400 text-sm">No user stories yet.</p>
+      } @else {
+        <div class="space-y-3">
+          @for (story of stories; track story.id) {
+            <div class="p-4 rounded-xl bg-slate-900/40 border border-white/5">
+              <div class="flex justify-between items-start gap-3">
+                <p class="text-slate-100 text-sm flex-1">{{ story.description }}</p>
+                <div class="flex gap-2 shrink-0">
+                  <button (click)="editStory(story)" class="text-xs text-slate-300 hover:text-primary">Edit</button>
+                  <button (click)="deleteStory(story)" class="text-xs text-red-300 hover:text-red-200">Delete</button>
+                </div>
+              </div>
+              <div class="mt-2 flex gap-2 items-center">
+                <span class="text-xs px-2 py-0.5 rounded-full bg-primary/15 text-primary">{{ pretty(story.priority) }}</span>
+                <span class="text-xs px-2 py-0.5 rounded-full bg-slate-700/50 text-slate-300">{{ pretty(story.status) }}</span>
+                @if (story.epicTitle) { <span class="text-xs text-slate-400">📦 {{ story.epicTitle }}</span> }
+                <button (click)="toggleStory(story.id)" class="ml-auto text-xs text-slate-400 hover:text-primary">
+                  {{ expandedStory === story.id ? 'Hide tasks' : 'Tasks' }}
+                </button>
+              </div>
+
+              @if (expandedStory === story.id) {
+                <div class="mt-3 pt-3 border-t border-white/5 space-y-2">
+                  @for (task of (tasksByStory[story.id] ?? []); track task.id) {
+                    @if (editingTaskId === task.id) {
+                      <div class="space-y-2 p-2 rounded-lg bg-slate-900/60 border border-white/5">
+                        <input [(ngModel)]="editTaskDescription" type="text"
+                          class="w-full px-2 py-1 rounded-lg bg-slate-900/50 border border-white/10 text-slate-100 text-xs" />
+                        <div class="flex flex-wrap gap-2">
+                          <select [(ngModel)]="editTaskStatus"
+                            class="px-2 py-1 rounded-lg bg-slate-900/50 border border-white/10 text-slate-100 text-xs">
+                            @for (s of statusOptions; track s) { <option [value]="s">{{ pretty(s) }}</option> }
+                          </select>
+                          <select [(ngModel)]="editTaskAssignee"
+                            class="px-2 py-1 rounded-lg bg-slate-900/50 border border-white/10 text-slate-100 text-xs">
+                            <option [ngValue]="null">Unassigned</option>
+                            @for (u of users; track u.id) { <option [ngValue]="u.id">{{ u.username }}</option> }
+                          </select>
+                          <button (click)="saveTaskUpdate(story.id)" class="px-2 py-1 rounded-lg bg-primary hover:bg-primary-hover text-white text-xs">Save</button>
+                          <button (click)="cancelTaskEdit()" class="px-2 py-1 rounded-lg border border-white/10 text-slate-200 text-xs">Cancel</button>
+                        </div>
+                      </div>
+                    } @else {
+                      <div class="flex justify-between items-center gap-2 text-sm">
+                        <span class="text-slate-200">{{ task.description }}</span>
+                        <div class="flex gap-2 items-center shrink-0">
+                          <span class="text-xs px-2 py-0.5 rounded-full bg-slate-700/50 text-slate-300">{{ pretty(task.status) }}</span>
+                          @if (task.assignedUserId) { <span class="text-xs text-slate-500">{{ assigneeName(task) }}</span> }
+                          <button (click)="editTask(story.id, task)" class="text-xs text-slate-300 hover:text-primary">Edit</button>
+                          <button (click)="deleteTask(story.id, task)" class="text-xs text-red-300 hover:text-red-200">Delete</button>
+                        </div>
+                      </div>
+                    }
+                  }
+                  <div class="flex flex-wrap gap-2 pt-1">
+                    <input [(ngModel)]="newTaskDescription" type="text" placeholder="New task…"
+                      class="px-2 py-1 rounded-lg bg-slate-900/50 border border-white/10 text-slate-100 text-xs flex-1 min-w-[120px]" />
+                    <select [(ngModel)]="newTaskStatus"
+                      class="px-2 py-1 rounded-lg bg-slate-900/50 border border-white/10 text-slate-100 text-xs">
+                      @for (s of statusOptions; track s) { <option [value]="s">{{ pretty(s) }}</option> }
+                    </select>
+                    <select [(ngModel)]="newTaskAssignee"
+                      class="px-2 py-1 rounded-lg bg-slate-900/50 border border-white/10 text-slate-100 text-xs">
+                      <option [ngValue]="null">Unassigned</option>
+                      @for (u of users; track u.id) { <option [ngValue]="u.id">{{ u.username }}</option> }
+                    </select>
+                    <button (click)="createTask(story.id)" class="px-2 py-1 rounded-lg bg-primary hover:bg-primary-hover text-white text-xs">Add</button>
+                  </div>
+                </div>
+              }
+            </div>
+          }
+        </div>
+      }
+    </div>
+
+    <div class="space-y-6">
+      <!-- Members -->
+      <div class="glass p-6 rounded-2xl">
+        <div class="flex justify-between items-center mb-4">
+          <h2 class="text-lg font-semibold text-slate-100">Members</h2>
+          <button (click)="showMemberForm = !showMemberForm" class="text-sm text-primary hover:text-primary-hover">+ Add</button>
+        </div>
+        @if (showMemberForm) {
+          <div class="mb-3 p-3 rounded-xl bg-slate-900/40 border border-white/5 space-y-2">
+            <select [(ngModel)]="newMemberUserId"
+              class="w-full px-2 py-1.5 rounded-lg bg-slate-900/50 border border-white/10 text-slate-100 text-sm">
+              <option [ngValue]="null">Select user…</option>
+              @for (u of users; track u.id) { <option [ngValue]="u.id">{{ u.username }}</option> }
+            </select>
+            <div class="flex flex-wrap gap-3">
+              @for (r of roleOptions; track r) {
+                <label class="flex items-center gap-1 text-xs text-slate-300">
+                  <input type="checkbox" [checked]="newMemberRoles.includes(r)" (change)="toggleRole(r, $event)" /> {{ pretty(r) }}
+                </label>
+              }
+            </div>
+            <button (click)="addMember()" class="px-3 py-1.5 rounded-lg bg-primary hover:bg-primary-hover text-white text-sm">Add Member</button>
+          </div>
+        }
+        @if ((project.memberships?.length ?? 0) === 0) {
+          <p class="text-slate-400 text-sm">No members yet.</p>
+        } @else {
+          <ul class="space-y-2 text-sm text-slate-300">
+            @for (m of project.memberships; track m.userId) {
+              @if (editingMemberId === m.userId) {
+                <li class="p-2 rounded-lg bg-slate-900/60 border border-white/5 space-y-2">
+                  <p class="text-slate-200">{{ m.username || ('User #' + m.userId) }}</p>
+                  <div class="flex flex-wrap gap-3">
+                    @for (r of roleOptions; track r) {
+                      <label class="flex items-center gap-1 text-xs text-slate-300">
+                        <input type="checkbox" [checked]="editMemberRoles.includes(r)" (change)="toggleEditRole(r, $event)" /> {{ pretty(r) }}
+                      </label>
+                    }
+                  </div>
+                  <div class="flex gap-2">
+                    <button (click)="saveMemberRoles()" class="px-2 py-1 rounded-lg bg-primary hover:bg-primary-hover text-white text-xs">Save</button>
+                    <button (click)="cancelMemberEdit()" class="px-2 py-1 rounded-lg border border-white/10 text-slate-200 text-xs">Cancel</button>
+                  </div>
+                </li>
+              } @else {
+                <li class="flex items-center gap-2">
+                  <span>👤</span> {{ m.username || ('User #' + m.userId) }}
+                  <span class="text-xs text-slate-500">{{ m.roles?.join(', ') }}</span>
+                  <div class="ml-auto flex gap-2">
+                    <button (click)="editMember(m.userId)" class="text-xs text-slate-300 hover:text-primary">Edit</button>
+                    <button (click)="removeMember(m.userId)" class="text-xs text-red-300 hover:text-red-200">Remove</button>
+                  </div>
+                </li>
+              }
+            }
+          </ul>
+        }
+      </div>
+
+      <!-- Epics -->
+      <div class="glass p-6 rounded-2xl">
+        <div class="flex justify-between items-center mb-4">
+          <h2 class="text-lg font-semibold text-slate-100">Epics</h2>
+          <button (click)="showEpicForm = !showEpicForm" class="text-sm text-primary hover:text-primary-hover">+ Add</button>
+        </div>
+        @if (showEpicForm) {
+          <div class="mb-3 flex gap-2">
+            <input [(ngModel)]="newEpicTitle" type="text" placeholder="Epic title"
+              class="flex-1 px-2 py-1.5 rounded-lg bg-slate-900/50 border border-white/10 text-slate-100 text-sm" />
+            <button (click)="createEpic()" class="px-3 py-1.5 rounded-lg bg-primary hover:bg-primary-hover text-white text-sm">Add</button>
+          </div>
+        }
+        @if (epicsLoading) {
+          <div class="flex items-center gap-2 text-slate-400"><app-spinner /> Loading epics…</div>
+        } @else if (epicsError) {
+          <div class="p-3 rounded-lg text-sm bg-red-500/10 border border-red-500/20 text-red-300">{{ epicsError }}</div>
+        } @else if (epics.length === 0) {
+          <p class="text-slate-400 text-sm">No epics yet.</p>
+        } @else {
+          <ul class="space-y-2 text-sm text-slate-300">
+            @for (epic of epics; track epic.id) {
+              @if (editEpicId === epic.id) {
+                <li class="flex items-center gap-2">
+                  <input [(ngModel)]="editEpicTitle" type="text"
+                    class="flex-1 px-2 py-1 rounded-lg bg-slate-900/50 border border-white/10 text-slate-100 text-xs" />
+                  <button (click)="saveEpicUpdate()" class="text-xs px-2 py-1 rounded-lg bg-primary hover:bg-primary-hover text-white">Save</button>
+                  <button (click)="cancelEpicEdit()" class="text-xs text-slate-300 hover:text-slate-100">Cancel</button>
+                </li>
+              } @else {
+                <li class="flex items-center justify-between gap-2">
+                  <span class="flex items-center gap-2 cursor-pointer" (click)="openEpic(epic)"><span>📦</span> {{ epic.title }}</span>
+                  <div class="flex gap-2">
+                    <button (click)="editEpic(epic)" class="text-xs text-slate-300 hover:text-primary">Edit</button>
+                    <button (click)="deleteEpic(epic)" class="text-xs text-red-300 hover:text-red-200">Delete</button>
+                  </div>
+                </li>
+              }
+            }
+          </ul>
+        }
+      </div>
+
+      <!-- Sprints -->
+      <div class="glass p-6 rounded-2xl">
+        <div class="flex justify-between items-center mb-4">
+          <h2 class="text-lg font-semibold text-slate-100">Sprints</h2>
+          <button (click)="openSprintForm()" class="text-sm text-primary hover:text-primary-hover">+ New</button>
+        </div>
+        @if (showSprintForm) {
+          <div class="mb-3 p-3 rounded-xl bg-slate-900/40 border border-white/5 space-y-2">
+            <input [(ngModel)]="newSprintGoal" type="text" placeholder="Sprint goal"
+              class="w-full px-2 py-1.5 rounded-lg bg-slate-900/50 border border-white/10 text-slate-100 text-sm" />
+            <div class="flex gap-2">
+              <input [(ngModel)]="newSprintStart" type="date"
+                class="flex-1 px-2 py-1.5 rounded-lg bg-slate-900/50 border border-white/10 text-slate-100 text-xs" />
+              <input [(ngModel)]="newSprintEnd" type="date"
+                class="flex-1 px-2 py-1.5 rounded-lg bg-slate-900/50 border border-white/10 text-slate-100 text-xs" />
+            </div>
+            <button (click)="saveSprint()" class="px-3 py-1.5 rounded-lg bg-primary hover:bg-primary-hover text-white text-sm">Save</button>
+          </div>
+        }
+        @if (sprintsLoading) {
+          <div class="flex items-center gap-2 text-slate-400"><app-spinner /> Loading sprints…</div>
+        } @else if (sprintsError) {
+          <div class="p-3 rounded-lg text-sm bg-red-500/10 border border-red-500/20 text-red-300">{{ sprintsError }}</div>
+        } @else if (sprints.length === 0) {
+          <p class="text-slate-400 text-sm">No sprints yet.</p>
+        } @else {
+          <ul class="space-y-3">
+            @for (sprint of sprints; track sprint.id) {
+              <li class="p-3 rounded-xl bg-slate-900/40 border border-white/5">
+                <div class="flex justify-between items-start gap-2">
+                  <div>
+                    <p class="text-slate-100 text-sm font-medium">{{ sprint.goal }}</p>
+                    <span class="text-xs px-2 py-0.5 rounded-full bg-slate-700/50 text-slate-300">{{ pretty(sprint.status) }}</span>
+                  </div>
+                  <div class="flex gap-2 shrink-0">
+                    <button (click)="editSprint(sprint)" class="text-xs text-slate-300 hover:text-primary">Edit</button>
+                    <button (click)="deleteSprint(sprint)" class="text-xs text-red-300 hover:text-red-200">Delete</button>
+                  </div>
+                </div>
+                <div class="mt-2 flex flex-wrap gap-2">
+                  @if (sprint.status === 'PLANNED') {
+                    <button (click)="startSprint(sprint)" class="text-xs px-2 py-1 rounded-lg bg-green-500/20 text-green-300 hover:bg-green-500/30">Start</button>
+                  }
+                  @if (sprint.status === 'ACTIVE') {
+                    <button (click)="completeSprint(sprint)" class="text-xs px-2 py-1 rounded-lg bg-blue-500/20 text-blue-300 hover:bg-blue-500/30">Complete</button>
+                  }
+                  <button (click)="toggleSprint(sprint.id)" class="text-xs px-2 py-1 rounded-lg border border-white/10 text-slate-200 hover:bg-white/5">
+                    {{ expandedSprint === sprint.id ? 'Hide backlog' : 'Backlog' }}
+                  </button>
+                  <a [routerLink]="['/projects', id, 'sprints', sprint.id, 'board']"
+                    class="text-xs px-2 py-1 rounded-lg border border-white/10 text-slate-200 hover:bg-white/5">Board</a>
+                </div>
+
+                @if (expandedSprint === sprint.id) {
+                  <div class="mt-2 pt-2 border-t border-white/5 space-y-2">
+                    @for (s of (sprintBacklogs[sprint.id]?.userStories ?? []); track s.id) {
+                      <div class="flex items-center justify-between gap-2">
+                        <p class="text-xs text-slate-300">{{ s.description }}</p>
+                        <button (click)="removeStoryFromSprint(sprint.id, s.id)" class="text-xs text-red-300 hover:text-red-200">Remove</button>
+                      </div>
+                    }
+                    @if ((sprintBacklogs[sprint.id]?.userStories?.length ?? 0) === 0) {
+                      <p class="text-xs text-slate-500">No stories in sprint.</p>
+                    }
+                    <div class="flex gap-2 pt-1">
+                      <select #storySelect
+                        class="flex-1 px-2 py-1 rounded-lg bg-slate-900/50 border border-white/10 text-slate-100 text-xs">
+                        <option [ngValue]="null">Add story…</option>
+                        @for (s of availableStories(sprint.id); track s.id) { <option [ngValue]="s.id">{{ s.description }}</option> }
+                      </select>
+                      <button (click)="addStoryToSprint(sprint.id, storySelect.value)" class="px-2 py-1 rounded-lg bg-primary hover:bg-primary-hover text-white text-xs">Add</button>
+                    </div>
+                  </div>
+                }
+              </li>
+            }
+          </ul>
+        }
+      </div>
+    </div>
+  </div>
+}
+
+@if (epicDetail) {
+  <div class="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4" (click)="closeEpic()">
+    <div class="glass w-full max-w-lg p-6 rounded-2xl" (click)="$event.stopPropagation()">
+      <div class="flex justify-between items-center mb-4">
+        <h2 class="text-lg font-semibold text-slate-100">Epic Details</h2>
+        <button (click)="closeEpic()" class="text-slate-400 hover:text-slate-100">✕</button>
+      </div>
+
+      @if (epicError) {
+        <div class="mb-4 p-3 rounded-lg text-sm bg-red-500/10 border border-red-500/20 text-red-300">{{ epicError }}</div>
+      }
+
+      <label class="block text-xs text-slate-400 mb-1">Title</label>
+      <input [(ngModel)]="epicDetailTitle" type="text"
+        class="w-full px-3 py-2 rounded-lg bg-slate-900/50 border border-white/10 text-slate-100 text-sm mb-4" />
+      <button (click)="saveEpicDetail()" class="mb-4 px-3 py-1.5 rounded-lg bg-primary hover:bg-primary-hover text-white text-sm">Save Title</button>
+
+      <h3 class="text-sm font-medium text-slate-300 mb-2">User Stories ({{ epicDetail.userStories?.length ?? 0 }})</h3>
+      @if ((epicDetail.userStories?.length ?? 0) === 0) {
+        <p class="text-slate-400 text-sm">No user stories in this epic.</p>
+      } @else {
+        <ul class="space-y-2 text-sm text-slate-300 max-h-60 overflow-y-auto">
+          @for (s of (epicDetail.userStories ?? []); track s.id) {
+            <li class="p-3 rounded-xl bg-slate-900/40 border border-white/5">
+              <p class="text-slate-100">{{ s.description }}</p>
+              <div class="mt-1 flex gap-2">
+                <span class="text-xs px-2 py-0.5 rounded-full bg-primary/15 text-primary">{{ pretty(s.priority) }}</span>
+                <span class="text-xs px-2 py-0.5 rounded-full bg-slate-700/50 text-slate-300">{{ pretty(s.status) }}</span>
+              </div>
+            </li>
+          }
+        </ul>
+      }
+    </div>
+  </div>
+}

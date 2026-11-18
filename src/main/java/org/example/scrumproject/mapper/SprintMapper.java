@@ -15,6 +15,7 @@ public interface SprintMapper {
     @Mapping(target = "id", ignore = true)
     @Mapping(target = "sprintBacklog", ignore = true)
     @Mapping(target = "project", ignore = true)
+    @Mapping(target = "status", ignore = true)
     Sprint toEntity(SprintRequestDto dto);
 
     @Mapping(target = "projectId", source = "project.id")
@@ -26,5 +27,6 @@ public interface SprintMapper {
     @Mapping(target = "id", ignore = true)
     @Mapping(target = "sprintBacklog", ignore = true)
     @Mapping(target = "project", ignore = true)
+    @Mapping(target = "status", ignore = true)
     void updateSprintFromDto(SprintRequestDto dto, @MappingTarget Sprint sprint);
 }

@@ -31,9 +31,6 @@ class UserStoryServiceImplTest {
     private EpicService epicService;
     @Mock
     private UserStoryMapper userStoryMapper;
-    @Mock
-    private UserStoryService self;
-
     @InjectMocks
     private UserStoryServiceImpl userStoryService;
 
@@ -90,15 +87,15 @@ class UserStoryServiceImplTest {
         Epic epic = Epic.builder().id(epicId).build();
         requestDto.setEpicId(epicId);
 
-        when(self.findEntityById(usId)).thenReturn(userStory);
-        when(epicService.findEntityById(epicId)).thenReturn(epic);
+        when(userStoryRepository.findByIdAndProductBacklogProjectId(usId, projectId)).thenReturn(Optional.of(userStory));
+        when(epicService.findEntityInProject(projectId, epicId)).thenReturn(epic);
         when(userStoryRepository.save(any(UserStory.class))).thenReturn(userStory);
         when(userStoryMapper.toResponseDto(userStory)).thenReturn(responseDto);
 
-        UserStoryResponseDto result = userStoryService.updateUserStory(usId, requestDto);
+        UserStoryResponseDto result = userStoryService.updateUserStory(projectId, usId, requestDto);
 
         assertThat(result).isNotNull();
-        verify(epicService).findEntityById(epicId);
+        verify(epicService).findEntityInProject(projectId, epicId);
         verify(userStoryRepository).save(userStory);
     }
 }

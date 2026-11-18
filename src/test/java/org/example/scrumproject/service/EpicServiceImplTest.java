@@ -15,10 +15,13 @@ import org.mockito.Mock;
 import org.mockito.MockitoAnnotations;
 
 import java.util.Collections;
+import java.util.Optional;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.*;
+import org.example.scrumproject.exception.EpicNotFoundException;
 
 class EpicServiceImplTest {
 
@@ -30,9 +33,6 @@ class EpicServiceImplTest {
     private UserStoryRepository userStoryRepository;
     @Mock
     private EpicMapper epicMapper;
-    @Mock
-    private EpicService self;
-
     @InjectMocks
     private EpicServiceImpl epicService;
 
@@ -75,10 +75,10 @@ class EpicServiceImplTest {
 
     @Test
     void testGetEpic() {
-        when(self.findEntityById(epicId)).thenReturn(epic);
+        when(epicRepository.findByIdAndProductBacklogProjectId(epicId, projectId)).thenReturn(Optional.of(epic));
         when(epicMapper.toDetailsDto(epic)).thenReturn(detailsDto);
 
-        EpicDetailsDto result = epicService.getEpic(epicId);
+        EpicDetailsDto result = epicService.getEpic(projectId, epicId);
 
         assertThat(result).isNotNull();
         assertThat(result.getTitle()).isEqualTo("Test Epic");
@@ -86,12 +86,20 @@ class EpicServiceImplTest {
 
     @Test
     void testDeleteEpic() {
-        when(self.findEntityById(epicId)).thenReturn(epic);
+        when(epicRepository.findByIdAndProductBacklogProjectId(epicId, projectId)).thenReturn(Optional.of(epic));
         when(userStoryRepository.findAllByEpicId(epicId)).thenReturn(Collections.emptyList());
 
-        epicService.deleteEpic(epicId);
+        epicService.deleteEpic(projectId, epicId);
 
         verify(userStoryRepository).findAllByEpicId(epicId);
         verify(epicRepository).delete(epic);
+    }
+
+    @Test
+    void testGetEpic_FromOtherProject_NotFound() {
+        when(epicRepository.findByIdAndProductBacklogProjectId(epicId, 2L)).thenReturn(Optional.empty());
+
+        assertThatThrownBy(() -> epicService.getEpic(2L, epicId))
+                .isInstanceOf(EpicNotFoundException.class);
     }
 }

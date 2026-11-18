@@ -24,6 +24,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.*;
+import org.example.scrumproject.repository.ProjectMembershipRepository;
 
 class TaskServiceImplTest {
 
@@ -36,7 +37,7 @@ class TaskServiceImplTest {
     @Mock
     private TaskMapper taskMapper;
     @Mock
-    private TaskService self;
+    private ProjectMembershipRepository projectMembershipRepository;
 
     @InjectMocks
     private TaskServiceImpl taskService;
@@ -96,8 +97,9 @@ class TaskServiceImplTest {
 
     @Test
     void createTask_Success() {
-        when(userStoryService.findEntityById(userStoryId)).thenReturn(userStory);
+        when(userStoryService.findEntityInProject(projectId, userStoryId)).thenReturn(userStory);
         when(userService.findEntityById(userId)).thenReturn(user);
+        when(projectMembershipRepository.existsByProjectIdAndUserId(projectId, userId)).thenReturn(true);
         when(taskMapper.toEntity(requestDto)).thenReturn(task);
         when(taskRepository.save(any(Task.class))).thenReturn(task);
         when(taskMapper.toResponseDto(task)).thenReturn(responseDto);
@@ -111,15 +113,16 @@ class TaskServiceImplTest {
 
     @Test
     void createTask_WrongProject_ThrowsException() {
-        when(userStoryService.findEntityById(userStoryId)).thenReturn(userStory);
-        
+        when(userStoryService.findEntityInProject(2L, userStoryId))
+                .thenThrow(new UserStoryNotFoundException("not in project"));
+
         assertThatThrownBy(() -> taskService.createTask(2L, userStoryId, requestDto))
                 .isInstanceOf(UserStoryNotFoundException.class);
     }
 
     @Test
     void getTaskById_Success() {
-        when(userStoryService.findEntityById(userStoryId)).thenReturn(userStory);
+        when(userStoryService.findEntityInProject(projectId, userStoryId)).thenReturn(userStory);
         when(taskRepository.findById(taskId)).thenReturn(Optional.of(task));
         when(taskMapper.toResponseDto(task)).thenReturn(responseDto);
 
@@ -136,8 +139,8 @@ class TaskServiceImplTest {
         otherUserStory.setId(wrongUserStoryId);
         otherUserStory.setProductBacklog(productBacklog); // Same project
 
-        when(userStoryService.findEntityById(userStoryId)).thenReturn(userStory);
-        when(userStoryService.findEntityById(wrongUserStoryId)).thenReturn(otherUserStory);
+        when(userStoryService.findEntityInProject(projectId, userStoryId)).thenReturn(userStory);
+        when(userStoryService.findEntityInProject(projectId, wrongUserStoryId)).thenReturn(otherUserStory);
         when(taskRepository.findById(taskId)).thenReturn(Optional.of(task));
         
         assertThatThrownBy(() -> taskService.getTaskById(projectId, wrongUserStoryId, taskId))
@@ -146,9 +149,10 @@ class TaskServiceImplTest {
 
     @Test
     void updateTask_Success() {
-        when(userStoryService.findEntityById(userStoryId)).thenReturn(userStory);
+        when(userStoryService.findEntityInProject(projectId, userStoryId)).thenReturn(userStory);
         when(taskRepository.findById(taskId)).thenReturn(Optional.of(task));
         when(userService.findEntityById(userId)).thenReturn(user);
+        when(projectMembershipRepository.existsByProjectIdAndUserId(projectId, userId)).thenReturn(true);
         when(taskRepository.save(any(Task.class))).thenReturn(task);
         when(taskMapper.toResponseDto(task)).thenReturn(responseDto);
 
@@ -161,11 +165,24 @@ class TaskServiceImplTest {
 
     @Test
     void deleteTask_Success() {
-        when(userStoryService.findEntityById(userStoryId)).thenReturn(userStory);
+        when(userStoryService.findEntityInProject(projectId, userStoryId)).thenReturn(userStory);
         when(taskRepository.findById(taskId)).thenReturn(Optional.of(task));
 
         taskService.deleteTask(projectId, userStoryId, taskId);
 
         verify(taskRepository).delete(task);
+    }
+
+    @Test
+    void createTask_AssigneeNotProjectMember_Rejected() {
+        when(userStoryService.findEntityInProject(projectId, userStoryId)).thenReturn(userStory);
+        when(userService.findEntityById(userId)).thenReturn(user);
+        when(projectMembershipRepository.existsByProjectIdAndUserId(projectId, userId)).thenReturn(false);
+        when(taskMapper.toEntity(requestDto)).thenReturn(task);
+
+        assertThatThrownBy(() -> taskService.createTask(projectId, userStoryId, requestDto))
+                .isInstanceOf(IllegalArgumentException.class)
+                .hasMessageContaining("not a member");
+        verify(taskRepository, never()).save(any(Task.class));
     }
 }

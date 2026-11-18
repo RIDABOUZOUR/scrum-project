@@ -9,4 +9,5 @@ import java.util.Optional;
 @Repository
 public interface SprintBacklogRepository extends JpaRepository<SprintBacklog, Long> {
     Optional<SprintBacklog> findBySprintId(Long sprintId);
+    Optional<SprintBacklog> findBySprintIdAndSprintProjectId(Long sprintId, Long projectId);
 }
