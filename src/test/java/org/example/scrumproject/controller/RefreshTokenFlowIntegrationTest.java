@@ -1,5 +1,6 @@
 package org.example.scrumproject.controller;
 
+import org.example.scrumproject.support.IntegrationTest;
 import jakarta.servlet.http.Cookie;
 import org.example.scrumproject.entity.User;
 import org.example.scrumproject.enums.SystemRole;
@@ -9,13 +10,10 @@ import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
-import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
 import org.springframework.mock.web.MockHttpServletResponse;
 import org.springframework.security.crypto.password.PasswordEncoder;
-import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.MockMvc;
 
 import java.util.HashSet;
@@ -31,9 +29,7 @@ import com.jayway.jsonpath.JsonPath;
  * Refresh-token lifecycle. Deliberately NOT @Transactional: each request runs in its own
  * transaction, as in production, so revocations are really committed between calls.
  */
-@SpringBootTest
-@AutoConfigureMockMvc
-@ActiveProfiles("test")
+@IntegrationTest
 class RefreshTokenFlowIntegrationTest {
 
     private static final String COOKIE = "refresh_token";

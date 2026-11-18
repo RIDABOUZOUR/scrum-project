@@ -25,6 +25,8 @@
         <lombok.version>1.18.36</lombok.version>
         <springdoc.version>2.8.8</springdoc.version>
         <jacoco.version>0.8.12</jacoco.version>
+        <!-- Overrides Spring Boot 3.4's 1.20.6, which speaks Docker API 1.32: Docker 29+ requires >= 1.40 -->
+        <testcontainers.version>1.21.4</testcontainers.version>
     </properties>
 
     <dependencies>
@@ -75,10 +77,20 @@
             <artifactId>flyway-database-postgresql</artifactId>
         </dependency>
 
-        <!-- H2 (for tests only) -->
+        <!-- Integration tests run against a real PostgreSQL (Testcontainers), with the Flyway migrations -->
         <dependency>
-            <groupId>com.h2database</groupId>
-            <artifactId>h2</artifactId>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-testcontainers</artifactId>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>org.testcontainers</groupId>
+            <artifactId>postgresql</artifactId>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>org.testcontainers</groupId>
+            <artifactId>junit-jupiter</artifactId>
             <scope>test</scope>
         </dependency>
 
@@ -245,11 +257,18 @@
                             <rules>
                                 <rule>
                                     <element>BUNDLE</element>
+                                    <!-- Set a few points below the measured coverage (88 % lines, 66 % branches):
+                                         raise them as coverage grows, never lower them to make a build pass -->
                                     <limits>
                                         <limit>
                                             <counter>LINE</counter>
                                             <value>COVEREDRATIO</value>
-                                            <minimum>0.70</minimum>
+                                            <minimum>0.85</minimum>
+                                        </limit>
+                                        <limit>
+                                            <counter>BRANCH</counter>
+                                            <value>COVEREDRATIO</value>
+                                            <minimum>0.60</minimum>
                                         </limit>
                                     </limits>
                                 </rule>

@@ -11,6 +11,7 @@ import org.springframework.security.authentication.UsernamePasswordAuthenticatio
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.core.userdetails.UserDetailsService;
+import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.security.web.authentication.WebAuthenticationDetailsSource;
 import org.springframework.stereotype.Component;
 import org.springframework.web.filter.OncePerRequestFilter;
@@ -74,6 +75,11 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
             return;
         } catch (JwtException e) {
             log.warn("JWT error: {}", e.getMessage());
+            sendUnauthorized(response, "Invalid JWT token");
+            return;
+        } catch (UsernameNotFoundException e) {
+            // Valid signature, but the account was deleted since the token was issued
+            log.warn("JWT for a user that no longer exists: {}", e.getMessage());
             sendUnauthorized(response, "Invalid JWT token");
             return;
         }

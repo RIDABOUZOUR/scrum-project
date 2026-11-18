@@ -1,5 +1,6 @@
 package org.example.scrumproject.security;
 
+import org.example.scrumproject.support.IntegrationTest;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.example.scrumproject.dto.sprint.SprintRequestDto;
 import org.example.scrumproject.dto.user.UserRequestDto;
@@ -11,11 +12,8 @@ import org.example.scrumproject.repository.*;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
-import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.http.MediaType;
 import org.springframework.security.test.context.support.WithMockUser;
-import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -32,9 +30,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
  * Fixture: alice = PRODUCT_OWNER of project A, bob = DEVELOPER of project A,
  * carol = PRODUCT_OWNER of project B (outsider to A).
  */
-@SpringBootTest
-@AutoConfigureMockMvc
-@ActiveProfiles("test")
+@IntegrationTest
 @Transactional
 class AuthorizationIntegrationTest {
 

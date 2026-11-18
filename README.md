@@ -137,20 +137,20 @@ If you prefer to run the applications outside of Docker for development purposes
 ### Testing
 
 #### Unit and Integration Tests (Backend)
-The backend test suite uses JUnit 5, Mockito, and an H2 in-memory database configured for PostgreSQL compatibility.
+The backend test suite uses JUnit 5, Mockito and **Testcontainers**: integration tests (`@IntegrationTest`) run against a real PostgreSQL 15, migrated by Flyway and validated by Hibernate, exactly like production. **Docker must be running.** All integration test classes share one Spring context and one container.
 
 **Run tests:**
 ```bash
-./mvnw test -Dspring.profiles.active=test
+./mvnw test
 ```
 
 **Generate Coverage Report (JaCoCo):**
 ```bash
 ./mvnw clean test jacoco:report
 ```
-*Coverage requirement: At least 70% (enforced by the JaCoCo check in `pom.xml`). The report will be generated at `target/site/jacoco/index.html`.*
+*Coverage requirement: at least 85 % of lines and 60 % of branches (JaCoCo check in `pom.xml`, run by `./mvnw verify`). The report is generated at `target/site/jacoco/index.html`.*
 
-Tests use H2 with a Hibernate-generated schema, so they do **not** run the Flyway migrations. The migrations are checked against a real PostgreSQL by the `migrations` CI job.
+`FlywayMigrationTest` also replays the migrations on databases in their legacy states (created by the old `ddl-auto=update`, numeric enums, two active sprints in a project).
 
 #### Frontend Tests
 Needs Google Chrome or Chromium (set `CHROME_BIN` if it is not on the `PATH`):
@@ -164,8 +164,8 @@ npx ng test --watch=false --browsers=ChromeHeadless
 
 | Job | What it checks |
 |---|---|
-| `backend` | `./mvnw verify`: tests + JaCoCo coverage threshold |
-| `migrations` | the backend starts on PostgreSQL 15: Flyway migrations apply and Hibernate validates the schema |
+| `backend` | `./mvnw verify`: unit + PostgreSQL integration tests (Testcontainers) + JaCoCo thresholds |
+| `migrations` | the packaged jar starts on PostgreSQL 15: Flyway migrations apply and Hibernate validates the schema |
 | `frontend` | `npm audit` (production deps), unit tests in headless Chrome, production build |
 | `docker` | both images build; Trivy fails on fixable CRITICAL vulnerabilities |
 | `secrets` | gitleaks scans the pushed commits for credentials |

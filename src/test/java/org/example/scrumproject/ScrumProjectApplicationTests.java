@@ -1,11 +1,9 @@
 package org.example.scrumproject;
 
+import org.example.scrumproject.support.IntegrationTest;
 import org.junit.jupiter.api.Test;
-import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.test.context.ActiveProfiles;
 
-@SpringBootTest
-@ActiveProfiles("test")
+@IntegrationTest
 class ScrumProjectApplicationTests {
 
     @Test
