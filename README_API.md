@@ -3,14 +3,14 @@
 This document provides a comprehensive list of all API endpoints available in the Scrum Project, along with JSON examples for testing in Postman.
 
 ## Base URL
-- Direct backend (port published in `docker-compose.yml` and used for local `./mvnw spring-boot:run`): `http://localhost:8080`
 - Via Nginx reverse proxy (Docker stack, port 80): `http://localhost/api`
+- Direct backend (local `./mvnw spring-boot:run`, or the Docker stack with `docker-compose.dev.yml`): `http://localhost:8080`
 
 All endpoints below are prefixed with `/api`.
 
 ## Permissions
 
-Every endpoint except `/api/auth/login` and `/api/auth/register` requires a JWT. System admins (`ROLE_ADMIN`) pass every check below. A denied request returns **403**. A resource that does not belong to the project in the URL returns **404**.
+Every endpoint except `/api/auth/login`, `/api/auth/register`, `/api/auth/refresh` and `/api/auth/logout` requires a JWT access token (15 min). `refresh` and `logout` use the HttpOnly `refresh_token` cookie instead; see *Authentication* in README.md. System admins (`ROLE_ADMIN`) pass every check below. A denied request returns **403**. A resource that does not belong to the project in the URL returns **404**.
 
 | Resource | Read | Write |
 |---|---|---|

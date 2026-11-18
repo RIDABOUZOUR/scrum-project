@@ -53,7 +53,10 @@ public class SecurityConfig {
                     // Public endpoints
                     .requestMatchers(HttpMethod.POST, "/api/auth/login").permitAll()
                     .requestMatchers(HttpMethod.POST, "/api/auth/register").permitAll()
-                    .requestMatchers("/actuator/health", "/actuator/info").permitAll()
+                    // Authenticated by the HttpOnly refresh cookie, not by a JWT
+                    .requestMatchers(HttpMethod.POST, "/api/auth/refresh", "/api/auth/logout").permitAll()
+                    // Actuator runs on the internal management port (not published); see application.properties
+                    .requestMatchers("/actuator/health", "/actuator/health/**", "/actuator/info").permitAll()
                     .requestMatchers("/actuator/prometheus").permitAll()
                     .requestMatchers("/swagger-ui/**", "/api/docs/**", "/swagger-ui.html").permitAll()
                     // Admin-only

@@ -10,6 +10,7 @@ import org.example.scrumproject.enums.SystemRole;
 import org.example.scrumproject.exception.UserNotFoundException;
 import org.example.scrumproject.mapper.UserMapper;
 import org.example.scrumproject.repository.UserRepository;
+import org.example.scrumproject.security.RefreshTokenService;
 import org.springframework.context.annotation.Lazy;
 import org.springframework.data.domain.Pageable;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -25,6 +26,7 @@ public class UserServiceImp implements UserService {
     private final UserRepository userRepository;
     private final UserMapper mapper;
     private final PasswordEncoder passwordEncoder;
+    private final RefreshTokenService refreshTokenService;
 
     @Lazy
     private final UserService self;
@@ -62,6 +64,7 @@ public class UserServiceImp implements UserService {
         // Re-hash password if updated
         if (dto.getPassword() != null && !dto.getPassword().isBlank()) {
             user.setPassword(passwordEncoder.encode(dto.getPassword()));
+            refreshTokenService.revokeAllForUser(user.getId());
         }
         User savedUser = userRepository.save(user);
         return mapper.toResponseDto(savedUser);
@@ -76,6 +79,8 @@ public class UserServiceImp implements UserService {
         }
         user.setPassword(passwordEncoder.encode(newPassword));
         userRepository.save(user);
+        // Log out every other session; the controller hands the current one a fresh refresh token
+        refreshTokenService.revokeAllForUser(user.getId());
     }
 
     @Override

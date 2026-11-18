@@ -39,6 +39,8 @@ class UserServiceImpTest {
 
     @Mock
     private PasswordEncoder passwordEncoder;
+    @Mock
+    private org.example.scrumproject.security.RefreshTokenService refreshTokenService;
 
     @Mock
     private UserService self;
@@ -239,6 +241,7 @@ class UserServiceImpTest {
 
         assertThat(user.getPassword()).isEqualTo("$2a$10$newHash");
         verify(repository).save(user);
+        verify(refreshTokenService).revokeAllForUser(1L);
     }
 
     @Test

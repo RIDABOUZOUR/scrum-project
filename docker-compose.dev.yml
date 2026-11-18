@@ -1,0 +1,17 @@
+# Local development overlay: publishes the database and the API on localhost only.
+#
+#   docker compose -f docker-compose.yml -f docker-compose.dev.yml up --build
+#
+# Never use it on a server: it bypasses Nginx (rate limiting, security headers).
+
+services:
+  database:
+    ports:
+      - "127.0.0.1:5432:5432"
+
+  backend:
+    environment:
+      # Default profile: Swagger UI enabled
+      - SPRING_PROFILES_ACTIVE=
+    ports:
+      - "127.0.0.1:8080:8080"

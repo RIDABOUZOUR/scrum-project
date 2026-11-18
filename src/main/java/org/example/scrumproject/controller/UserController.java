@@ -11,10 +11,13 @@ import org.example.scrumproject.dto.user.UserResponseDto;
 import org.example.scrumproject.dto.user.UserSummaryDto;
 import org.example.scrumproject.entity.User;
 import org.example.scrumproject.security.ProjectSecurity;
+import org.example.scrumproject.security.RefreshCookieFactory;
+import org.example.scrumproject.security.RefreshTokenService;
 import org.example.scrumproject.service.TaskService;
 import org.example.scrumproject.service.UserService;
 import org.example.scrumproject.validation.OnCreate;
 import org.springframework.data.domain.Pageable;
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -31,6 +34,8 @@ public class UserController {
     private final UserService service;
     private final TaskService taskService;
     private final ProjectSecurity projectSecurity;
+    private final RefreshTokenService refreshTokenService;
+    private final RefreshCookieFactory refreshCookies;
 
     @PostMapping
     @PreAuthorize("hasRole('ADMIN')")
@@ -82,7 +87,12 @@ public class UserController {
     public ResponseEntity<Void> changeMyPassword(@Valid @RequestBody ChangePasswordRequest request,
                                                  Authentication authentication) {
         service.changePassword(authentication.getName(), request.currentPassword(), request.newPassword());
-        return ResponseEntity.noContent().build();
+        // Every session was revoked; keep this one alive with a new refresh token
+        User user = service.findEntityByUsername(authentication.getName());
+        String refreshToken = refreshTokenService.issue(user).rawToken();
+        return ResponseEntity.noContent()
+                .header(HttpHeaders.SET_COOKIE, refreshCookies.create(refreshToken).toString())
+                .build();
     }
 
     @GetMapping("/me/tasks")

@@ -36,6 +36,7 @@ class AuthServiceImplTest {
     @Mock private JwtService jwtService;
     @Mock private AuthenticationManager authenticationManager;
     @Mock private UserDetailsService userDetailsService;
+    @Mock private org.example.scrumproject.security.RefreshTokenService refreshTokenService;
 
     @InjectMocks
     private AuthServiceImpl authService;
@@ -72,8 +73,12 @@ class AuthServiceImplTest {
         when(userDetailsService.loadUserByUsername("testuser")).thenReturn(testUserDetails);
         when(jwtService.generateToken(testUserDetails)).thenReturn("test-jwt-token");
         when(userRepository.findByUsername("testuser")).thenReturn(Optional.of(testUser));
+        when(refreshTokenService.issue(testUser))
+                .thenReturn(new org.example.scrumproject.security.RefreshTokenService.IssuedToken("raw-refresh", testUser));
 
-        AuthResponse response = authService.login(request);
+        org.example.scrumproject.dto.auth.AuthSession session = authService.login(request);
+        AuthResponse response = session.response();
+        assertThat(session.refreshToken()).isEqualTo("raw-refresh");
 
         assertThat(response).isNotNull();
         assertThat(response.getToken()).isEqualTo("test-jwt-token");
@@ -118,8 +123,10 @@ class AuthServiceImplTest {
         when(userRepository.save(any(User.class))).thenReturn(newUser);
         when(userDetailsService.loadUserByUsername("newuser")).thenReturn(testUserDetails);
         when(jwtService.generateToken(testUserDetails)).thenReturn("new-jwt-token");
+        when(refreshTokenService.issue(newUser))
+                .thenReturn(new org.example.scrumproject.security.RefreshTokenService.IssuedToken("raw-refresh", newUser));
 
-        AuthResponse response = authService.register(request);
+        AuthResponse response = authService.register(request).response();
 
         assertThat(response).isNotNull();
         assertThat(response.getToken()).isEqualTo("new-jwt-token");
@@ -139,7 +146,7 @@ class AuthServiceImplTest {
 
         assertThatThrownBy(() -> authService.register(request))
                 .isInstanceOf(IllegalArgumentException.class)
-                .hasMessageContaining("Username already taken");
+                .hasMessage("Username or email is already in use");
 
         verify(userRepository, never()).save(any());
     }
@@ -157,7 +164,7 @@ class AuthServiceImplTest {
 
         assertThatThrownBy(() -> authService.register(request))
                 .isInstanceOf(IllegalArgumentException.class)
-                .hasMessageContaining("Email already registered");
+                .hasMessage("Username or email is already in use");
 
         verify(userRepository, never()).save(any());
     }

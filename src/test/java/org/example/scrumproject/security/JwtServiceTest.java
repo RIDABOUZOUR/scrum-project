@@ -6,7 +6,6 @@ import org.junit.jupiter.api.Test;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.userdetails.User;
 import org.springframework.security.core.userdetails.UserDetails;
-import org.springframework.test.util.ReflectionTestUtils;
 
 import java.util.List;
 
@@ -20,9 +19,7 @@ class JwtServiceTest {
 
     @BeforeEach
     void setUp() {
-        jwtService = new JwtService();
-        ReflectionTestUtils.setField(jwtService, "jwtSecret", "test-secret-key-that-is-long-enough-for-tests-256-bits");
-        ReflectionTestUtils.setField(jwtService, "jwtExpiration", 3600000L);
+        jwtService = new JwtService(props(3600000L, "scrum-project", "scrum-project-web"));
 
         userDetails = User.builder()
                 .username("testuser")
@@ -63,10 +60,10 @@ class JwtServiceTest {
 
     @Test
     void isTokenValid_shouldReturnFalseForExpiredToken() {
-        ReflectionTestUtils.setField(jwtService, "jwtExpiration", -1000L);
-        String expiredToken = jwtService.generateToken(userDetails);
-        // Reset to valid expiration for validation
-        ReflectionTestUtils.setField(jwtService, "jwtExpiration", 3600000L);
+        // JwtProperties rejects non-positive lifetimes, so build an already-expired token with 1 ms
+        JwtService shortLived = new JwtService(props(1L, "scrum-project", "scrum-project-web"));
+        String expiredToken = shortLived.generateToken(userDetails);
+        try { Thread.sleep(5); } catch (InterruptedException e) { Thread.currentThread().interrupt(); }
         assertThatThrownBy(() -> jwtService.isTokenValid(expiredToken, userDetails))
                 .isInstanceOf(io.jsonwebtoken.ExpiredJwtException.class);
     }
@@ -90,5 +87,31 @@ class JwtServiceTest {
         String tamperedToken = token.substring(0, token.length() - 5) + "XXXXX";
         assertThatThrownBy(() -> jwtService.extractUsername(tamperedToken))
                 .isInstanceOf(io.jsonwebtoken.JwtException.class);
+    }
+
+    @Test
+    void tokenFromAnotherIssuer_isRejected() {
+        String foreign = new JwtService(props(3600000L, "someone-else", "scrum-project-web")).generateToken(userDetails);
+        assertThatThrownBy(() -> jwtService.extractUsername(foreign))
+                .isInstanceOf(io.jsonwebtoken.IncorrectClaimException.class);
+    }
+
+    @Test
+    void tokenForAnotherAudience_isRejected() {
+        String foreign = new JwtService(props(3600000L, "scrum-project", "other-app")).generateToken(userDetails);
+        assertThatThrownBy(() -> jwtService.extractUsername(foreign))
+                .isInstanceOf(io.jsonwebtoken.JwtException.class);
+    }
+
+    @Test
+    void tooShortSecret_failsFast() {
+        assertThatThrownBy(() -> new JwtProperties("too-short", 1000, 1000, "i", "a", true, 0))
+                .isInstanceOf(IllegalArgumentException.class)
+                .hasMessageContaining("at least 32 bytes");
+    }
+
+    private static JwtProperties props(long expiration, String issuer, String audience) {
+        return new JwtProperties("test-secret-key-that-is-long-enough-for-tests-256-bits",
+                expiration, 604800000L, issuer, audience, true, 30000L);
     }
 }

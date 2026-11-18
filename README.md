@@ -82,11 +82,16 @@ docker compose up --build -d
 ```
 
 This will start:
-1. **PostgreSQL** on port `5432`
-2. **Spring Boot Backend** (Internal, proxied via Nginx)
-3. **Nginx & Angular Frontend** on port `80`
-4. **Prometheus** (Internal scraping)
-5. **Grafana** on port `3000`
+1. **PostgreSQL**: internal only, no published port
+2. **Spring Boot Backend**: internal only, reached through Nginx (`SPRING_PROFILES_ACTIVE=prod` by default, so Swagger is off)
+3. **Nginx & Angular Frontend** on port `80`, the only entry point
+
+Prometheus and Grafana are commented out in `docker-compose.yml`.
+
+To reach the database (`127.0.0.1:5432`) and the API (`127.0.0.1:8080`, with Swagger) directly from your machine, add the dev overlay:
+```bash
+docker compose -f docker-compose.yml -f docker-compose.dev.yml up --build -d
+```
 
 Stop the stack:
 ```bash
@@ -106,9 +111,9 @@ If you prefer to run the applications outside of Docker for development purposes
 
 ### Running the Backend
 
-1. **Start a local PostgreSQL database** or use the Docker one:
+1. **Start a local PostgreSQL database** or use the Docker one (the dev overlay publishes it on `127.0.0.1:5432`):
    ```bash
-   docker compose up -d database
+   docker compose -f docker-compose.yml -f docker-compose.dev.yml up -d database
    ```
 2. **Run Spring Boot**:
    ```bash
@@ -149,16 +154,16 @@ The backend test suite uses JUnit 5, Mockito, and an H2 in-memory database confi
 
 ## Authentication
 
-This application uses stateless JSON Web Tokens (JWT).
+Short-lived access tokens (JWT, 15 min) plus a rotating refresh token in an HttpOnly cookie.
 
-1. **Login**: `POST /api/auth/login`
-2. **Register**: `POST /api/auth/register`
-3. **Authorization**: Include the token in the `Authorization` header:
-   `Authorization: Bearer <token>`
-4. **Roles**: Access control is managed via Spring Security roles (`ROLE_USER`, `ROLE_ADMIN`).
-5. **Logout**: Managed on the client side by removing the token from `localStorage`.
+1. **Login / Register**: `POST /api/auth/login`, `POST /api/auth/register`. They return the access token in the body and set the `refresh_token` cookie (`HttpOnly; Secure; SameSite=Strict; Path=/api/auth`, 7 days).
+2. **Authorization**: send the access token in the `Authorization: Bearer <token>` header. Tokens are checked for signature, expiry, issuer (`iss`) and audience (`aud`).
+3. **Refresh**: `POST /api/auth/refresh` (cookie only) returns a new access token and rotates the refresh token. If an already-used refresh token is presented again more than 30 s later, every session of that user is revoked (token theft).
+4. **Logout**: `POST /api/auth/logout` revokes the refresh token and clears the cookie. Changing a password also revokes every other session.
+5. **Frontend**: the access token stays in memory (never in `localStorage`). At startup the app restores the session from the cookie, and on a `401` it refreshes once and replays the request.
+6. **Rate limiting**: Nginx allows 10 login/register requests per minute per IP (bursts of 5), then returns `429`.
 
-*Invalid or expired tokens will result in a `401 Unauthorized` JSON response.*
+The signing secret `JWT_SECRET` must be at least 32 bytes long, otherwise the backend refuses to start.
 
 ---
 
@@ -166,9 +171,9 @@ This application uses stateless JSON Web Tokens (JWT).
 
 The application exposes metrics via Spring Boot Actuator which are scraped by Prometheus and visualized by Grafana.
 
-- **Actuator Health**: `http://localhost/actuator/health` (Proxied via Nginx)
+- **Actuator** runs on the internal management port `8081` (not published). Nginx exposes only `http://localhost/actuator/health`; every other `/actuator/*` path returns 403.
 - **Grafana Dashboards**: Access at `http://localhost:3000`. Login with `admin` and the password set in `GRAFANA_ADMIN_PASSWORD`.
-- **Prometheus Metrics**: The raw metrics endpoint is `/actuator/prometheus`.
+- **Prometheus Metrics**: scraped from `backend:8081/actuator/prometheus` inside the Docker network.
 
 ---
 

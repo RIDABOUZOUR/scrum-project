@@ -53,8 +53,8 @@ describe('ProfileComponent', () => {
 
   it('blocks password change when fields mismatch', () => {
     component.currentPassword = 'oldpassword';
-    component.newPassword = 'short1';
-    component.confirmPassword = 'different1';
+    component.newPassword = 'longenough1'; // >= 8 chars, so the mismatch check is what fails
+    component.confirmPassword = 'different12';
     component.changePassword();
     expect(component.passwordError).toContain('match');
   });

@@ -4,30 +4,29 @@ import { authGuard } from './auth.guard';
 import { AuthService } from '../services/auth.service';
 
 describe('authGuard', () => {
-  let authService: AuthService;
+  let currentUser: unknown = null;
   let router: Router;
 
   beforeEach(() => {
-    localStorage.clear();
+    currentUser = null;
     TestBed.configureTestingModule({
       providers: [
-        AuthService,
+        { provide: AuthService, useValue: { get currentUserValue() { return currentUser; } } },
         { provide: Router, useValue: { navigate: jasmine.createSpy('navigate') } },
       ],
     });
-    authService = TestBed.inject(AuthService);
     router = TestBed.inject(Router);
   });
 
+  const run = (url = '/dashboard') => TestBed.runInInjectionContext(() => authGuard({} as any, { url } as any));
+
   it('should allow access when a user is logged in', () => {
-    localStorage.setItem('auth_token', 't');
-    localStorage.setItem('auth_user', JSON.stringify({ username: 'u', roles: ['ROLE_USER'] }));
-    expect(authGuard({} as any, {} as any)).toBeTrue();
+    currentUser = { username: 'u', roles: ['ROLE_USER'] };
+    expect(run()).toBeTrue();
   });
 
   it('should redirect to login when no user is present', () => {
-    const result = authGuard({} as any, { url: '/dashboard' } as any);
-    expect(result).toBeFalse();
+    expect(run('/dashboard')).toBeFalse();
     expect(router.navigate).toHaveBeenCalledWith(['/login'], { queryParams: { returnUrl: '/dashboard' } });
   });
 });

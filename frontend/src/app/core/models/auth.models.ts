@@ -5,6 +5,8 @@ export interface AuthResponse {
   username: string;
   email: string;
   roles: string[];
+  /** Access-token lifetime in seconds. */
+  expiresIn?: number;
 }
 
 export interface LoginRequest {
