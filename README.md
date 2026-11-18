@@ -62,15 +62,16 @@ To run this project locally, you need the following installed:
    ```bash
    cp .env.example .env
    ```
-2. Update the `.env` file with secure values. The required variables are:
-   - `DB_USERNAME`: Database username.
-   - `DB_PASSWORD`: Database password.
-   - `JWT_SECRET`: A secure 256-bit secret key used to sign tokens.
-   - `JWT_EXPIRATION`: Token validity duration in ms.
-   - `CORS_ALLOWED_ORIGINS`: Allowed origins (e.g., `http://localhost`).
-   - `GRAFANA_ADMIN_PASSWORD`: Password for Grafana dashboards.
+2. Fill in `.env`. There are **no default secrets**: the backend and `docker compose` refuse to start without them.
+   - `DB_PASSWORD` (required): e.g. `openssl rand -base64 24`
+   - `JWT_SECRET` (required): at least 32 bytes, e.g. `openssl rand -base64 48`. Placeholder values that were ever published in this repository are rejected.
+   - `DB_USERNAME`: database user (default `scrum_user`)
+   - `JWT_EXPIRATION`: access-token lifetime in ms (default `900000`, 15 min). Keep it short: sessions are renewed through the refresh cookie.
+   - `CORS_ALLOWED_ORIGINS`: allowed origins (e.g. `http://localhost`)
+   - `ADMIN_USERNAME` / `ADMIN_PASSWORD` / `ADMIN_EMAIL`: optional first administrator
+   - `GRAFANA_ADMIN_PASSWORD`: only if you enable Grafana in `docker-compose.yml`
 
-*(Note: Never commit real credentials. The `.env` file is now listed in `.gitignore` and must not be tracked. If it was previously committed, run `git rm --cached .env` and rotate the leaked secrets.)*
+*Never commit real credentials: `.env` is ignored by git. The `gitleaks` CI job scans every pushed commit.*
 
 ### 2. Production Deployment (Docker)
 

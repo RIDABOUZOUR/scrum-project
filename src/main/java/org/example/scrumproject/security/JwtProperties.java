@@ -7,6 +7,8 @@ import org.springframework.boot.context.properties.bind.DefaultValue;
 import org.springframework.validation.annotation.Validated;
 
 import java.nio.charset.StandardCharsets;
+import java.util.Locale;
+import java.util.Set;
 
 /**
  * JWT and refresh-token settings ({@code jwt.*}). Validated at startup: the application
@@ -34,10 +36,25 @@ public record JwtProperties(
 
     public static final int MIN_SECRET_BYTES = 32;
 
+    /** Defaults and examples that were committed to this repository at some point: anyone can forge tokens with them. */
+    private static final Set<String> PUBLISHED_SECRETS = Set.of(
+            "change-me-to-a-256-bit-secret-value-in-production",
+            "super-secret-key-that-should-be-changed-in-production-256-bits",
+            "change-me-to-a-secure-256-bit-key");
+
     public JwtProperties {
+        if (secret != null && secret.startsWith("${")) {
+            // ${JWT_SECRET} left unresolved: the environment variable is not set
+            throw new IllegalArgumentException(
+                    "JWT_SECRET is not set; generate one with: openssl rand -base64 48");
+        }
         if (secret != null && secret.getBytes(StandardCharsets.UTF_8).length < MIN_SECRET_BYTES) {
             throw new IllegalArgumentException(
                     "jwt.secret (JWT_SECRET) must be at least " + MIN_SECRET_BYTES + " bytes long");
+        }
+        if (secret != null && (PUBLISHED_SECRETS.contains(secret) || secret.toLowerCase(Locale.ROOT).contains("change-me"))) {
+            throw new IllegalArgumentException(
+                    "jwt.secret (JWT_SECRET) is a placeholder published in the repository; generate one with: openssl rand -base64 48");
         }
     }
 }

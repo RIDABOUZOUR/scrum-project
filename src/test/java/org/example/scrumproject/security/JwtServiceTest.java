@@ -117,4 +117,19 @@ class JwtServiceTest {
         return new JwtProperties("test-secret-key-that-is-long-enough-for-tests-256-bits",
                 expiration, 604800000L, issuer, audience, true, 30000L);
     }
+
+    @Test
+    void secretPublishedInTheRepository_failsFast() {
+        assertThatThrownBy(() -> new JwtProperties("super-secret-key-that-should-be-changed-in-production-256-bits",
+                1000, 1000, "i", "a", true, 0))
+                .isInstanceOf(IllegalArgumentException.class)
+                .hasMessageContaining("placeholder");
+    }
+
+    @Test
+    void unsetEnvironmentVariable_failsWithAClearMessage() {
+        assertThatThrownBy(() -> new JwtProperties("${JWT_SECRET}", 1000, 1000, "i", "a", true, 0))
+                .isInstanceOf(IllegalArgumentException.class)
+                .hasMessageContaining("JWT_SECRET is not set");
+    }
 }

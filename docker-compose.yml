@@ -1,5 +1,3 @@
-version: '3.8'
-
 services:
   database:
     image: postgres:15-alpine
@@ -7,7 +5,7 @@ services:
     restart: unless-stopped
     environment:
       POSTGRES_USER: ${DB_USERNAME:-scrum_user}
-      POSTGRES_PASSWORD: ${DB_PASSWORD:-scrum_pass}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?Set DB_PASSWORD in .env}
       POSTGRES_DB: scrum_db
     # No published port: only the backend reaches the database, over scrum_network.
     # For local tools, use docker-compose.dev.yml (binds 127.0.0.1:5432).
@@ -35,8 +33,8 @@ services:
       - SPRING_PROFILES_ACTIVE=${SPRING_PROFILES_ACTIVE:-prod}
       - DB_URL=jdbc:postgresql://database:5432/scrum_db
       - DB_USERNAME=${DB_USERNAME:-scrum_user}
-      - DB_PASSWORD=${DB_PASSWORD:-scrum_pass}
-      - JWT_SECRET=${JWT_SECRET:-super-secret-key-that-should-be-changed-in-production-256-bits}
+      - DB_PASSWORD=${DB_PASSWORD:?Set DB_PASSWORD in .env}
+      - JWT_SECRET=${JWT_SECRET:?Set JWT_SECRET in .env (at least 32 bytes, e.g. openssl rand -base64 48)}
       - JWT_EXPIRATION=${JWT_EXPIRATION:-900000}
       - JWT_REFRESH_EXPIRATION=${JWT_REFRESH_EXPIRATION:-604800000}
       - JWT_REFRESH_COOKIE_SECURE=${JWT_REFRESH_COOKIE_SECURE:-true}
@@ -96,7 +94,7 @@ services:
   #   ports:
   #     - "3000:3000"
   #   environment:
-  #     - GF_SECURITY_ADMIN_PASSWORD=${GRAFANA_ADMIN_PASSWORD:-admin}
+  #     - GF_SECURITY_ADMIN_PASSWORD=${GRAFANA_ADMIN_PASSWORD:?Set GRAFANA_ADMIN_PASSWORD in .env}
   #   volumes:
   #     - grafana_data:/var/lib/grafana
   #   depends_on:
