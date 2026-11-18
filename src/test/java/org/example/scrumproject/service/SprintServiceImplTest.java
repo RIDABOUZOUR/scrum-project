@@ -25,6 +25,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.*;
+import java.util.ArrayList;
 
 @ExtendWith(MockitoExtension.class)
 class SprintServiceImplTest {
@@ -165,7 +166,7 @@ class SprintServiceImplTest {
     void deleteSprint_Success() {
         SprintBacklog backlog = new SprintBacklog();
         userStory.setSprintBacklog(backlog);
-        backlog.setUserStories(new java.util.ArrayList<>(Collections.singletonList(userStory)));
+        backlog.setUserStories(new ArrayList<>(Collections.singletonList(userStory)));
         sprint.setSprintBacklog(backlog);
 
         when(sprintRepository.findByIdAndProjectId(1L, 1L)).thenReturn(Optional.of(sprint));

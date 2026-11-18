@@ -27,6 +27,8 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.*;
+import org.example.scrumproject.dto.auth.AuthSession;
+import org.example.scrumproject.security.RefreshTokenService;
 
 @ExtendWith(MockitoExtension.class)
 class AuthServiceImplTest {
@@ -36,7 +38,7 @@ class AuthServiceImplTest {
     @Mock private JwtService jwtService;
     @Mock private AuthenticationManager authenticationManager;
     @Mock private UserDetailsService userDetailsService;
-    @Mock private org.example.scrumproject.security.RefreshTokenService refreshTokenService;
+    @Mock private RefreshTokenService refreshTokenService;
 
     @InjectMocks
     private AuthServiceImpl authService;
@@ -74,9 +76,9 @@ class AuthServiceImplTest {
         when(jwtService.generateToken(testUserDetails)).thenReturn("test-jwt-token");
         when(userRepository.findByUsername("testuser")).thenReturn(Optional.of(testUser));
         when(refreshTokenService.issue(testUser))
-                .thenReturn(new org.example.scrumproject.security.RefreshTokenService.IssuedToken("raw-refresh", testUser));
+                .thenReturn(new RefreshTokenService.IssuedToken("raw-refresh", testUser));
 
-        org.example.scrumproject.dto.auth.AuthSession session = authService.login(request);
+        AuthSession session = authService.login(request);
         AuthResponse response = session.response();
         assertThat(session.refreshToken()).isEqualTo("raw-refresh");
 
@@ -124,7 +126,7 @@ class AuthServiceImplTest {
         when(userDetailsService.loadUserByUsername("newuser")).thenReturn(testUserDetails);
         when(jwtService.generateToken(testUserDetails)).thenReturn("new-jwt-token");
         when(refreshTokenService.issue(newUser))
-                .thenReturn(new org.example.scrumproject.security.RefreshTokenService.IssuedToken("raw-refresh", newUser));
+                .thenReturn(new RefreshTokenService.IssuedToken("raw-refresh", newUser));
 
         AuthResponse response = authService.register(request).response();
 

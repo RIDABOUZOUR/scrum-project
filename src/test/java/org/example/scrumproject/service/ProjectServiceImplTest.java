@@ -27,9 +27,14 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.argThat;
 import static org.mockito.Mockito.*;
+import java.util.Optional;
+import org.example.scrumproject.entity.User;
+import org.example.scrumproject.enums.Role;
+import org.example.scrumproject.repository.ProjectMembershipRepository;
+import org.example.scrumproject.repository.UserRepository;
 
 @RequiredArgsConstructor
-class ProjectServiceImpTest {
+class ProjectServiceImplTest {
     @Mock
     private ProjectRepository repository;
     @Mock
@@ -37,13 +42,11 @@ class ProjectServiceImpTest {
     @Mock
     private ProductBacklogService productBacklogService;
     @Mock
-    private ProjectService self;
+    private UserRepository userRepository;
     @Mock
-    private org.example.scrumproject.repository.UserRepository userRepository;
-    @Mock
-    private org.example.scrumproject.repository.ProjectMembershipRepository projectMembershipRepository;
+    private ProjectMembershipRepository projectMembershipRepository;
     @InjectMocks
-    private ProjectServiceImp service;
+    private ProjectServiceImpl service;
 
     private ProjectRequestDTO requestDTO;
     private Project project;
@@ -87,8 +90,8 @@ class ProjectServiceImpTest {
 
     @Test
     void testAddProject() {
-        org.example.scrumproject.entity.User creator = org.example.scrumproject.entity.User.builder().id(7L).username("alice").build();
-        when(userRepository.findByUsername("alice")).thenReturn(java.util.Optional.of(creator));
+        User creator = User.builder().id(7L).username("alice").build();
+        when(userRepository.findByUsername("alice")).thenReturn(Optional.of(creator));
         when(mapper.toEntity(requestDTO)).thenReturn(project);
         when(repository.save(project)).thenReturn(project);
         when(mapper.toResponseDto(project)).thenReturn(responseDTO);
@@ -105,30 +108,30 @@ class ProjectServiceImpTest {
         // The creator becomes PRODUCT_OWNER of the new project
         verify(projectMembershipRepository).save(argThat(m ->
                 m.getUser() == creator && m.getProject() == project
-                        && m.getRoles().contains(org.example.scrumproject.enums.Role.PRODUCT_OWNER)));
+                        && m.getRoles().contains(Role.PRODUCT_OWNER)));
     }
 
     @Test
     void testDeleteProject(){
-        when(self.findEntityById(1L)).thenReturn(project);
+        when(repository.findById(1L)).thenReturn(Optional.of(project));
         service.deleteProject(1L);
-        verify(self).findEntityById(1L);
+        verify(repository).findById(1L);
         verify(repository).delete(project);
     }
 
     @Test
     void testDeleteProject_NotFound() {
-        when(self.findEntityById(1L)).thenThrow(new ProjectNotFoundException("Project not found"));
+        when(repository.findById(1L)).thenReturn(Optional.empty());
         assertThatThrownBy(() -> service.deleteProject(1L))
                 .isInstanceOf(ProjectNotFoundException.class)
                 .hasMessageContaining("Project not found");
-        verify(self).findEntityById(1L);
+        verify(repository).findById(1L);
         verify(repository, never()).delete(any());
     }
 
     @Test
     void testUpdateProject() {
-        when(self.findEntityById(1L)).thenReturn(project);
+        when(repository.findById(1L)).thenReturn(Optional.of(project));
         when(repository.save(project)).thenReturn(project);
         when(mapper.toResponseDto(project)).thenReturn(responseDTO);
 
@@ -137,7 +140,7 @@ class ProjectServiceImpTest {
         assertThat(result).isNotNull();
         assertThat(result.getId()).isEqualTo(1L);
 
-        verify(self).findEntityById(1L);
+        verify(repository).findById(1L);
         verify(mapper).updateProjectFromDto(requestDTO, project);
         verify(repository).save(project);
         verify(mapper).toResponseDto(project);
@@ -145,13 +148,13 @@ class ProjectServiceImpTest {
 
     @Test
     void testUpdateProject_NotFound() {
-        when(self.findEntityById(1L)).thenThrow(new ProjectNotFoundException("Project not found"));
+        when(repository.findById(1L)).thenReturn(Optional.empty());
 
         assertThatThrownBy(() -> service.updateProject(1L, requestDTO))
                 .isInstanceOf(ProjectNotFoundException.class)
                 .hasMessageContaining("Project not found");
 
-        verify(self).findEntityById(1L);
+        verify(repository).findById(1L);
         verify(repository, never()).save(any());
     }
 
@@ -176,7 +179,7 @@ class ProjectServiceImpTest {
 
     @Test
     void testGetProject() {
-        when(self.findEntityById(1L)).thenReturn(project);
+        when(repository.findById(1L)).thenReturn(Optional.of(project));
         when(mapper.toProjectDetailsDto(project)).thenReturn(detailsDto);
 
         ProjectDetailsDto result = service.getProject(1L);
@@ -185,19 +188,19 @@ class ProjectServiceImpTest {
         assertThat(result.getId()).isEqualTo(1L);
         assertThat(result.getName()).isEqualTo("Test Project");
 
-        verify(self).findEntityById(1L);
+        verify(repository).findById(1L);
         verify(mapper).toProjectDetailsDto(project);
     }
 
     @Test
     void testGetProject_NotFound() {
-        when(self.findEntityById(1L)).thenThrow(new ProjectNotFoundException("Project not found with id"));
+        when(repository.findById(1L)).thenReturn(Optional.empty());
 
         assertThatThrownBy(() -> service.getProject(1L))
                 .isInstanceOf(ProjectNotFoundException.class)
                 .hasMessageContaining("Project not found with id");
 
-        verify(self).findEntityById(1L);
+        verify(repository).findById(1L);
         verify(mapper, never()).toProjectDetailsDto(any());
     }
 }

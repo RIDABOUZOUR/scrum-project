@@ -1,0 +1,129 @@
+name: CI
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  backend:
+    name: Backend tests and coverage
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: maven
+      # verify = unit + integration tests (H2) + JaCoCo check (>= 70 % lines)
+      - run: ./mvnw -B verify
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: jacoco-report
+          path: target/site/jacoco/
+          if-no-files-found: ignore
+
+  migrations:
+    name: Flyway migrations on PostgreSQL
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:15-alpine
+        env:
+          POSTGRES_USER: ci
+          POSTGRES_PASSWORD: ci
+          POSTGRES_DB: scrum_db
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd "pg_isready -U ci"
+          --health-interval 5s --health-timeout 5s --health-retries 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: maven
+      - run: ./mvnw -B -q package -DskipTests
+      # Starts the real application: Flyway applies db/migration, then Hibernate validates the schema
+      - name: Start the backend against PostgreSQL
+        env:
+          DB_URL: jdbc:postgresql://localhost:5432/scrum_db
+          DB_USERNAME: ci
+          DB_PASSWORD: ci
+          JWT_SECRET: ci-only-signing-secret-at-least-32-bytes-long
+          LOG_FILE: app.log
+        run: |
+          java -jar target/*.jar > startup.log 2>&1 &
+          for i in $(seq 1 60); do
+            if curl -fs http://localhost:8081/actuator/health | grep -q '"status":"UP"'; then
+              grep -E "Successfully applied|is up to date" startup.log
+              echo "Backend started with migrated and validated schema"; exit 0
+            fi
+            sleep 2
+          done
+          echo "Backend did not start"; tail -80 startup.log; exit 1
+
+  frontend:
+    name: Frontend audit, tests and build
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - run: npm ci
+      # Production dependencies only: dev-tool advisories (glob/minimatch in the CLI) need a CLI major upgrade
+      - run: npm audit --omit=dev --audit-level=moderate
+      - run: npx ng test --watch=false --browsers=ChromeHeadless
+      - run: npx ng build --configuration=production
+
+  docker:
+    name: Docker images and vulnerability scan
+    runs-on: ubuntu-latest
+    needs: [backend, frontend]
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker build -t scrum-backend:ci .
+      - run: docker build -t scrum-frontend:ci frontend
+      - name: Scan backend image
+        uses: aquasecurity/trivy-action@0.28.0
+        with:
+          image-ref: scrum-backend:ci
+          severity: CRITICAL
+          ignore-unfixed: true
+          exit-code: '1'
+      - name: Scan frontend image
+        uses: aquasecurity/trivy-action@0.28.0
+        with:
+          image-ref: scrum-frontend:ci
+          severity: CRITICAL
+          ignore-unfixed: true
+          exit-code: '1'
+
+  secrets:
+    name: Secret scan
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      # Scans the commits of the push / pull request
+      - uses: gitleaks/gitleaks-action@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

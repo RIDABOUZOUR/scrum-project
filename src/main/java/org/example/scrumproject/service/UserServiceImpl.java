@@ -11,25 +11,25 @@ import org.example.scrumproject.exception.UserNotFoundException;
 import org.example.scrumproject.mapper.UserMapper;
 import org.example.scrumproject.repository.UserRepository;
 import org.example.scrumproject.security.RefreshTokenService;
-import org.springframework.context.annotation.Lazy;
 import org.springframework.data.domain.Pageable;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.Set;
+import java.util.List;
+import org.example.scrumproject.dto.user.UserSummaryDto;
+import org.springframework.data.domain.Sort;
 
 @Service
 @RequiredArgsConstructor
 @Transactional
-public class UserServiceImp implements UserService {
+public class UserServiceImpl implements UserService {
     private final UserRepository userRepository;
     private final UserMapper mapper;
     private final PasswordEncoder passwordEncoder;
     private final RefreshTokenService refreshTokenService;
 
-    @Lazy
-    private final UserService self;
 
     @Override
     public UserResponseDto addUser(UserRequestDto userRequestDto) {
@@ -47,7 +47,7 @@ public class UserServiceImp implements UserService {
 
     @Override
     public void deleteUser(Long id) {
-        User user = self.findEntityById(id);
+        User user = findEntityById(id);
 
         // Unassign tasks to prevent foreign key constraint violations
         if (user.getTasks() != null) {
@@ -59,7 +59,7 @@ public class UserServiceImp implements UserService {
 
     @Override
     public UserResponseDto updateUser(Long id, UserRequestDto dto) {
-        User user = self.findEntityById(id);
+        User user = findEntityById(id);
         mapper.updateUserFromDto(dto, user);
         // Re-hash password if updated
         if (dto.getPassword() != null && !dto.getPassword().isBlank()) {
@@ -72,7 +72,7 @@ public class UserServiceImp implements UserService {
 
     @Override
     public void changePassword(String username, String currentPassword, String newPassword) {
-        User user = self.findEntityByUsername(username);
+        User user = findEntityByUsername(username);
         if (!passwordEncoder.matches(currentPassword, user.getPassword())) {
             // 400 rather than 401: a 401 would log the user out on the client
             throw new IllegalArgumentException("Current password is incorrect");
@@ -91,16 +91,16 @@ public class UserServiceImp implements UserService {
 
     @Override
     @Transactional(readOnly = true)
-    public java.util.List<org.example.scrumproject.dto.user.UserSummaryDto> getDirectory() {
-        return userRepository.findAll(org.springframework.data.domain.Sort.by("username")).stream()
-                .map(u -> new org.example.scrumproject.dto.user.UserSummaryDto(u.getId(), u.getUsername()))
+    public List<UserSummaryDto> getDirectory() {
+        return userRepository.findAll(Sort.by("username")).stream()
+                .map(u -> new UserSummaryDto(u.getId(), u.getUsername()))
                 .toList();
     }
 
     @Override
     @Transactional(readOnly = true)
     public UserDetailsDto getUser(Long id) {
-        return mapper.toUserDetailsDto(self.findEntityById(id));
+        return mapper.toUserDetailsDto(findEntityById(id));
     }
 
     @Override

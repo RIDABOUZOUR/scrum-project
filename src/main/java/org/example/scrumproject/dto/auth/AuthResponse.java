@@ -4,6 +4,7 @@ import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
+import java.util.List;
 
 @Data
 @Builder
@@ -15,16 +16,16 @@ public class AuthResponse {
     private Long userId;
     private String username;
     private String email;
-    private java.util.List<String> roles;
+    private List<String> roles;
     /** Access-token lifetime in seconds. */
     private long expiresIn;
 
-    public static AuthResponse of(String token, Long userId, String username, String email, java.util.List<String> roles) {
+    public static AuthResponse of(String token, Long userId, String username, String email, List<String> roles) {
         return of(token, userId, username, email, roles, 0);
     }
 
     public static AuthResponse of(String token, Long userId, String username, String email,
-                                  java.util.List<String> roles, long expiresIn) {
+                                  List<String> roles, long expiresIn) {
         return AuthResponse.builder()
                 .expiresIn(expiresIn)
                 .token(token)

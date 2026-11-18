@@ -150,6 +150,36 @@ The backend test suite uses JUnit 5, Mockito, and an H2 in-memory database confi
 ```
 *Coverage requirement: At least 70% (enforced by the JaCoCo check in `pom.xml`). The report will be generated at `target/site/jacoco/index.html`.*
 
+Tests use H2 with a Hibernate-generated schema, so they do **not** run the Flyway migrations. The migrations are checked against a real PostgreSQL by the `migrations` CI job.
+
+#### Frontend Tests
+Needs Google Chrome or Chromium (set `CHROME_BIN` if it is not on the `PATH`):
+```bash
+cd frontend
+npx ng test --watch=false --browsers=ChromeHeadless
+```
+
+#### Continuous Integration
+`.github/workflows/ci.yml` runs on every pull request and on pushes to `master`:
+
+| Job | What it checks |
+|---|---|
+| `backend` | `./mvnw verify`: tests + JaCoCo coverage threshold |
+| `migrations` | the backend starts on PostgreSQL 15: Flyway migrations apply and Hibernate validates the schema |
+| `frontend` | `npm audit` (production deps), unit tests in headless Chrome, production build |
+| `docker` | both images build; Trivy fails on fixable CRITICAL vulnerabilities |
+| `secrets` | gitleaks scans the pushed commits for credentials |
+
+---
+
+## Database Migrations
+
+The schema is owned by **Flyway** (`src/main/resources/db/migration`). Hibernate runs with `ddl-auto=validate`: it never changes the schema, it only checks at startup that the schema matches the entities.
+
+- **New change:** add `V<n>__<description>.sql`. Never edit a migration that has already been applied.
+- **Databases created before Flyway** (by the old `ddl-auto=update`) are handled automatically: they are baselined at version 0, `V1` only creates missing tables, and `V2` converts the old numeric `user_story.status/priority` columns to text.
+- **`V3`** enforces one `ACTIVE` sprint per project. If existing data breaks that rule, the backend refuses to start and lists the projects to fix: set their extra sprints to `COMPLETED`, then restart.
+
 ---
 
 ## Authentication

@@ -1,6 +1,8 @@
 package org.example.scrumproject.dto.user;
 
 import lombok.*;
+import java.util.List;
+import org.example.scrumproject.dto.membership.ProjectMembershipResponseDto;
 
 @Getter
 @Setter
@@ -13,5 +15,5 @@ public class UserDetailsDto {
     private String email;
     private int totalProjects;
     private int totalTasks;
-    private java.util.List<org.example.scrumproject.dto.membership.ProjectMembershipResponseDto> memberships;
+    private List<ProjectMembershipResponseDto> memberships;
 }

@@ -6,6 +6,7 @@ import org.example.scrumproject.enums.SystemRole;
 
 import java.util.List;
 import java.util.Set;
+import java.util.HashSet;
 
 @Entity
 @Table(name = "users",
@@ -38,7 +39,7 @@ public class User {
     @Enumerated(EnumType.STRING)
     @Column(name = "role")
     @Builder.Default
-    private Set<SystemRole> systemRoles = new java.util.HashSet<>();
+    private Set<SystemRole> systemRoles = new HashSet<>();
 
     @OneToMany(mappedBy = "user", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<ProjectMembership> memberships;

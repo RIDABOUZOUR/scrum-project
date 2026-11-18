@@ -87,7 +87,7 @@ class UserStoryServiceImplTest {
         Epic epic = Epic.builder().id(epicId).build();
         requestDto.setEpicId(epicId);
 
-        when(userStoryRepository.findByIdAndProductBacklogProjectId(usId, projectId)).thenReturn(java.util.Optional.of(userStory));
+        when(userStoryRepository.findByIdAndProductBacklogProjectId(usId, projectId)).thenReturn(Optional.of(userStory));
         when(epicService.findEntityInProject(projectId, epicId)).thenReturn(epic);
         when(userStoryRepository.save(any(UserStory.class))).thenReturn(userStory);
         when(userStoryMapper.toResponseDto(userStory)).thenReturn(responseDto);

@@ -27,6 +27,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+import org.hamcrest.Matchers;
 
 /**
  * Phase 2 behaviour: error codes, sprint lifecycle, partial story update, password change, validation groups.
@@ -125,7 +126,7 @@ class ApiBehaviorIntegrationTest {
 
         mockMvc.perform(post("/api/projects/{p}/sprints/{s}/start", project.getId(), planned.getId()))
                 .andExpect(status().isConflict())
-                .andExpect(jsonPath("$.message").value(org.hamcrest.Matchers.containsString("already has an active sprint")));
+                .andExpect(jsonPath("$.message").value(Matchers.containsString("already has an active sprint")));
     }
 
     @Test
@@ -166,7 +167,7 @@ class ApiBehaviorIntegrationTest {
 
         mockMvc.perform(post("/api/projects").contentType(MediaType.APPLICATION_JSON).content(body))
                 .andExpect(status().isBadRequest())
-                .andExpect(jsonPath("$.message").value(org.hamcrest.Matchers.containsString("Start date cannot be after end date")));
+                .andExpect(jsonPath("$.message").value(Matchers.containsString("Start date cannot be after end date")));
     }
 
     @Test

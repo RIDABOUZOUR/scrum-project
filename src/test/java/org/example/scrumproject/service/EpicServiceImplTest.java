@@ -21,6 +21,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.*;
+import org.example.scrumproject.exception.EpicNotFoundException;
 
 class EpicServiceImplTest {
 
@@ -99,6 +100,6 @@ class EpicServiceImplTest {
         when(epicRepository.findByIdAndProductBacklogProjectId(epicId, 2L)).thenReturn(Optional.empty());
 
         assertThatThrownBy(() -> epicService.getEpic(2L, epicId))
-                .isInstanceOf(org.example.scrumproject.exception.EpicNotFoundException.class);
+                .isInstanceOf(EpicNotFoundException.class);
     }
 }

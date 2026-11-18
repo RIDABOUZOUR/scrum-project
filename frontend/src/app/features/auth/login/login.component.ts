@@ -1,3 +1,4 @@
+import { safeReturnUrl } from '../../../core/utils/safe-return-url';
 import { Component } from '@angular/core';
 import { FormBuilder, FormGroup, Validators, ReactiveFormsModule } from '@angular/forms';
 import { Router, ActivatedRoute, RouterLink } from '@angular/router';
@@ -32,7 +33,7 @@ export class LoginComponent {
       password: ['', Validators.required]
     });
 
-    this.returnUrl = this.route.snapshot.queryParams['returnUrl'] || '/';
+    this.returnUrl = safeReturnUrl(this.route.snapshot.queryParams['returnUrl']);
   }
 
   get f() { return this.loginForm.controls; }
@@ -49,10 +50,11 @@ export class LoginComponent {
     this.authService.login(this.loginForm.value)
       .subscribe({
         next: () => {
-          this.router.navigate([this.returnUrl]);
+          // navigateByUrl keeps query parameters; the URL was validated as internal above
+          this.router.navigateByUrl(this.returnUrl);
         },
         error: error => {
-          this.error = error.error?.error || error.message || 'Login failed';
+          this.error = error.error?.message || error.error?.error || error.message || 'Login failed';
           this.loading = false;
         }
       });

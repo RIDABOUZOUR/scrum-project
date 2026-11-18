@@ -49,7 +49,7 @@ export class RegisterComponent {
           this.router.navigate(['/dashboard']);
         },
         error: error => {
-          this.error = error.error?.error || error.error?.message || error.message || 'Registration failed';
+          this.error = error.error?.message || error.error?.error || error.message || 'Registration failed';
           this.loading = false;
         }
       });

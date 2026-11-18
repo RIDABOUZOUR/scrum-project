@@ -18,6 +18,7 @@ import java.util.List;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.Mockito.*;
+import java.util.Optional;
 
 class ProductBacklogServiceImplTest {
 
@@ -27,8 +28,6 @@ class ProductBacklogServiceImplTest {
     @Mock
     private ProductBacklogMapper mapper;
 
-    @Mock
-    private ProductBacklogService self;
 
     @InjectMocks
     private ProductBacklogServiceImpl productBacklogService;
@@ -62,19 +61,19 @@ class ProductBacklogServiceImplTest {
 
     @Test
     void testGetProductBacklog() {
-        when(self.findEntityByProjectId(1L)).thenReturn(productBacklog);
+        when(productBacklogRepository.findByProjectId(1L)).thenReturn(Optional.of(productBacklog));
         when(mapper.toResponseDto(productBacklog)).thenReturn(responseDto);
 
         ProductBacklogResponseDto result = productBacklogService.getProductBacklog(1L);
 
         assertThat(result).isNotNull();
         assertThat(result.getProjectId()).isEqualTo(1L);
-        verify(self).findEntityByProjectId(1L);
+        verify(productBacklogRepository).findByProjectId(1L);
     }
 
     @Test
     void testGetProductBacklog_NotFound() {
-        when(self.findEntityByProjectId(1L)).thenThrow(new ProductBacklogNotFoundException("Not found"));
+        when(productBacklogRepository.findByProjectId(1L)).thenReturn(Optional.empty());
 
         assertThatThrownBy(() -> productBacklogService.getProductBacklog(1L))
                 .isInstanceOf(ProductBacklogNotFoundException.class);
@@ -82,13 +81,13 @@ class ProductBacklogServiceImplTest {
 
     @Test
     void testGetProductBacklogDetails() {
-        when(self.findEntityByProjectId(1L)).thenReturn(productBacklog);
+        when(productBacklogRepository.findByProjectId(1L)).thenReturn(Optional.of(productBacklog));
         when(mapper.toDetailsDto(productBacklog)).thenReturn(detailsDto);
 
         ProductBacklogDetailsDto result = productBacklogService.getProductBacklogDetails(1L);
 
         assertThat(result).isNotNull();
         assertThat(result.getProjectId()).isEqualTo(1L);
-        verify(self).findEntityByProjectId(1L);
+        verify(productBacklogRepository).findByProjectId(1L);
     }
 }

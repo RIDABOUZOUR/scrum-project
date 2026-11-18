@@ -25,6 +25,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+import com.jayway.jsonpath.JsonPath;
 
 /**
  * Refresh-token lifecycle. Deliberately NOT @Transactional: each request runs in its own
@@ -81,7 +82,7 @@ class RefreshTokenFlowIntegrationTest {
         assertThat(second).isNotBlank().isNotEqualTo(first);
 
         // The new access token works
-        String accessToken = com.jayway.jsonpath.JsonPath.read(refreshed.getContentAsString(), "$.token");
+        String accessToken = JsonPath.read(refreshed.getContentAsString(), "$.token");
         mockMvc.perform(get("/api/users/me/tasks").header(HttpHeaders.AUTHORIZATION, "Bearer " + accessToken))
                 .andExpect(status().isOk());
 
@@ -117,7 +118,7 @@ class RefreshTokenFlowIntegrationTest {
     void passwordChange_revokesOtherSessions_butKeepsCurrentOne() throws Exception {
         String otherDevice = cookieValue(login("dora-password"));
         MockHttpServletResponse current = login("dora-password");
-        String accessToken = com.jayway.jsonpath.JsonPath.read(current.getContentAsString(), "$.token");
+        String accessToken = JsonPath.read(current.getContentAsString(), "$.token");
 
         MockHttpServletResponse changed = mockMvc.perform(put("/api/users/me/password")
                         .header(HttpHeaders.AUTHORIZATION, "Bearer " + accessToken)

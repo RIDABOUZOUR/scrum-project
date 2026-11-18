@@ -11,6 +11,9 @@ import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import io.jsonwebtoken.ExpiredJwtException;
+import io.jsonwebtoken.IncorrectClaimException;
+import io.jsonwebtoken.JwtException;
 
 class JwtServiceTest {
 
@@ -65,7 +68,7 @@ class JwtServiceTest {
         String expiredToken = shortLived.generateToken(userDetails);
         try { Thread.sleep(5); } catch (InterruptedException e) { Thread.currentThread().interrupt(); }
         assertThatThrownBy(() -> jwtService.isTokenValid(expiredToken, userDetails))
-                .isInstanceOf(io.jsonwebtoken.ExpiredJwtException.class);
+                .isInstanceOf(ExpiredJwtException.class);
     }
 
     @Test
@@ -78,7 +81,7 @@ class JwtServiceTest {
     @Test
     void extractUsername_withMalformedToken_shouldThrow() {
         assertThatThrownBy(() -> jwtService.extractUsername("not.a.valid.jwt.token"))
-                .isInstanceOf(io.jsonwebtoken.JwtException.class);
+                .isInstanceOf(JwtException.class);
     }
 
     @Test
@@ -86,21 +89,21 @@ class JwtServiceTest {
         String token = jwtService.generateToken(userDetails);
         String tamperedToken = token.substring(0, token.length() - 5) + "XXXXX";
         assertThatThrownBy(() -> jwtService.extractUsername(tamperedToken))
-                .isInstanceOf(io.jsonwebtoken.JwtException.class);
+                .isInstanceOf(JwtException.class);
     }
 
     @Test
     void tokenFromAnotherIssuer_isRejected() {
         String foreign = new JwtService(props(3600000L, "someone-else", "scrum-project-web")).generateToken(userDetails);
         assertThatThrownBy(() -> jwtService.extractUsername(foreign))
-                .isInstanceOf(io.jsonwebtoken.IncorrectClaimException.class);
+                .isInstanceOf(IncorrectClaimException.class);
     }
 
     @Test
     void tokenForAnotherAudience_isRejected() {
         String foreign = new JwtService(props(3600000L, "scrum-project", "other-app")).generateToken(userDetails);
         assertThatThrownBy(() -> jwtService.extractUsername(foreign))
-                .isInstanceOf(io.jsonwebtoken.JwtException.class);
+                .isInstanceOf(JwtException.class);
     }
 
     @Test

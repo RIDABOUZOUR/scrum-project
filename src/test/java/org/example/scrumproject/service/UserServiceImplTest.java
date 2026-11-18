@@ -27,9 +27,10 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.*;
+import org.example.scrumproject.security.RefreshTokenService;
 
 @ExtendWith(MockitoExtension.class)
-class UserServiceImpTest {
+class UserServiceImplTest {
 
     @Mock
     private UserRepository repository;
@@ -40,13 +41,11 @@ class UserServiceImpTest {
     @Mock
     private PasswordEncoder passwordEncoder;
     @Mock
-    private org.example.scrumproject.security.RefreshTokenService refreshTokenService;
+    private RefreshTokenService refreshTokenService;
 
-    @Mock
-    private UserService self;
 
     @InjectMocks
-    private UserServiceImp service;
+    private UserServiceImpl service;
 
     private UserRequestDto requestDTO;
     private User user;
@@ -120,25 +119,25 @@ class UserServiceImpTest {
 
     @Test
     void testDeleteUser() {
-        when(self.findEntityById(1L)).thenReturn(user);
+        when(repository.findById(1L)).thenReturn(Optional.of(user));
         service.deleteUser(1L);
-        verify(self).findEntityById(1L);
+        verify(repository).findById(1L);
         verify(repository).delete(user);
     }
 
     @Test
     void testDeleteUser_NotFound() {
-        when(self.findEntityById(1L)).thenThrow(new UserNotFoundException("User not found with id: 1"));
+        when(repository.findById(1L)).thenReturn(Optional.empty());
         assertThatThrownBy(() -> service.deleteUser(1L))
                 .isInstanceOf(UserNotFoundException.class)
                 .hasMessageContaining("User not found with id: 1");
-        verify(self).findEntityById(1L);
+        verify(repository).findById(1L);
         verify(repository, never()).delete(any());
     }
 
     @Test
     void testUpdateUser() {
-        when(self.findEntityById(1L)).thenReturn(user);
+        when(repository.findById(1L)).thenReturn(Optional.of(user));
         when(passwordEncoder.encode("password123")).thenReturn("$2a$10$hashedPassword");
         when(repository.save(user)).thenReturn(user);
         when(mapper.toResponseDto(user)).thenReturn(responseDTO);
@@ -148,7 +147,7 @@ class UserServiceImpTest {
         assertThat(result).isNotNull();
         assertThat(result.getId()).isEqualTo(1L);
 
-        verify(self).findEntityById(1L);
+        verify(repository).findById(1L);
         verify(mapper).updateUserFromDto(requestDTO, user);
         verify(passwordEncoder).encode("password123");
         verify(repository).save(user);
@@ -157,13 +156,13 @@ class UserServiceImpTest {
 
     @Test
     void testUpdateUser_NotFound() {
-        when(self.findEntityById(1L)).thenThrow(new UserNotFoundException("User not found with id: 1"));
+        when(repository.findById(1L)).thenReturn(Optional.empty());
 
         assertThatThrownBy(() -> service.updateUser(1L, requestDTO))
                 .isInstanceOf(UserNotFoundException.class)
                 .hasMessageContaining("User not found with id: 1");
 
-        verify(self).findEntityById(1L);
+        verify(repository).findById(1L);
         verify(repository, never()).save(any());
     }
 
@@ -187,7 +186,7 @@ class UserServiceImpTest {
 
     @Test
     void testGetUser() {
-        when(self.findEntityById(1L)).thenReturn(user);
+        when(repository.findById(1L)).thenReturn(Optional.of(user));
         when(mapper.toUserDetailsDto(user)).thenReturn(detailsDto);
 
         UserDetailsDto result = service.getUser(1L);
@@ -196,19 +195,19 @@ class UserServiceImpTest {
         assertThat(result.getId()).isEqualTo(1L);
         assertThat(result.getUsername()).isEqualTo("testuser");
 
-        verify(self).findEntityById(1L);
+        verify(repository).findById(1L);
         verify(mapper).toUserDetailsDto(user);
     }
 
     @Test
     void testGetUser_NotFound() {
-        when(self.findEntityById(1L)).thenThrow(new UserNotFoundException("User not found with id: 1"));
+        when(repository.findById(1L)).thenReturn(Optional.empty());
 
         assertThatThrownBy(() -> service.getUser(1L))
                 .isInstanceOf(UserNotFoundException.class)
                 .hasMessageContaining("User not found with id: 1");
 
-        verify(self).findEntityById(1L);
+        verify(repository).findById(1L);
         verify(mapper, never()).toUserDetailsDto(any());
     }
 
@@ -233,7 +232,7 @@ class UserServiceImpTest {
 
     @Test
     void changePassword_WithCorrectCurrentPassword_EncodesNewOne() {
-        when(self.findEntityByUsername("testuser")).thenReturn(user);
+        when(repository.findByUsername("testuser")).thenReturn(Optional.of(user));
         when(passwordEncoder.matches("old-password", "$2a$10$hashedPassword")).thenReturn(true);
         when(passwordEncoder.encode("new-password")).thenReturn("$2a$10$newHash");
 
@@ -246,7 +245,7 @@ class UserServiceImpTest {
 
     @Test
     void changePassword_WithWrongCurrentPassword_Rejected() {
-        when(self.findEntityByUsername("testuser")).thenReturn(user);
+        when(repository.findByUsername("testuser")).thenReturn(Optional.of(user));
         when(passwordEncoder.matches("wrong", "$2a$10$hashedPassword")).thenReturn(false);
 
         assertThatThrownBy(() -> service.changePassword("testuser", "wrong", "new-password"))

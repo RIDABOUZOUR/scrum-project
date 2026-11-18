@@ -16,6 +16,10 @@ import org.springframework.stereotype.Component;
 import org.springframework.web.filter.OncePerRequestFilter;
 
 import java.io.IOException;
+import io.jsonwebtoken.ExpiredJwtException;
+import io.jsonwebtoken.JwtException;
+import io.jsonwebtoken.MalformedJwtException;
+import io.jsonwebtoken.security.SignatureException;
 
 @Slf4j
 @Component
@@ -56,19 +60,19 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
                     SecurityContextHolder.getContext().setAuthentication(authToken);
                 }
             }
-        } catch (io.jsonwebtoken.ExpiredJwtException e) {
+        } catch (ExpiredJwtException e) {
             log.warn("JWT token expired: {}", e.getMessage());
             sendUnauthorized(response, "JWT token has expired");
             return;
-        } catch (io.jsonwebtoken.MalformedJwtException e) {
+        } catch (MalformedJwtException e) {
             log.warn("Malformed JWT token: {}", e.getMessage());
             sendUnauthorized(response, "Malformed JWT token");
             return;
-        } catch (io.jsonwebtoken.security.SignatureException e) {
+        } catch (SignatureException e) {
             log.warn("Invalid JWT signature: {}", e.getMessage());
             sendUnauthorized(response, "Invalid JWT signature");
             return;
-        } catch (io.jsonwebtoken.JwtException e) {
+        } catch (JwtException e) {
             log.warn("JWT error: {}", e.getMessage());
             sendUnauthorized(response, "Invalid JWT token");
             return;

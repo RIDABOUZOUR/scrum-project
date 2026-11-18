@@ -9,29 +9,37 @@ import org.example.scrumproject.entity.Project;
 import org.example.scrumproject.exception.ProjectNotFoundException;
 import org.example.scrumproject.mapper.ProjectMapper;
 import org.example.scrumproject.repository.ProjectRepository;
-import org.springframework.context.annotation.Lazy;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import java.util.HashSet;
+import java.util.Set;
+import org.example.scrumproject.dto.membership.AddMemberRequestDto;
+import org.example.scrumproject.dto.membership.UpdateMemberRequestDto;
+import org.example.scrumproject.entity.ProjectMembership;
+import org.example.scrumproject.entity.User;
+import org.example.scrumproject.enums.Role;
+import org.example.scrumproject.exception.MemberNotFoundException;
+import org.example.scrumproject.exception.UserNotFoundException;
+import org.example.scrumproject.repository.ProjectMembershipRepository;
+import org.example.scrumproject.repository.UserRepository;
 
 @Service
 @RequiredArgsConstructor
 @Transactional
-public class ProjectServiceImp implements ProjectService {
+public class ProjectServiceImpl implements ProjectService {
     private final ProjectRepository projectRepository;
     private final ProjectMapper mapper;
     private final ProductBacklogService productBacklogService;
-    private final org.example.scrumproject.repository.UserRepository userRepository;
-    private final org.example.scrumproject.repository.ProjectMembershipRepository projectMembershipRepository;
+    private final UserRepository userRepository;
+    private final ProjectMembershipRepository projectMembershipRepository;
 
-    @Lazy
-    private final ProjectService self;
 
     @Override
     public ProjectResponseDto addProject(ProjectRequestDTO projectRequestDTO, String creatorUsername) {
-        org.example.scrumproject.entity.User creator = userRepository.findByUsername(creatorUsername)
-                .orElseThrow(() -> new org.example.scrumproject.exception.UserNotFoundException("User not found with username: " + creatorUsername));
+        User creator = userRepository.findByUsername(creatorUsername)
+                .orElseThrow(() -> new UserNotFoundException("User not found with username: " + creatorUsername));
 
         Project project = mapper.toEntity(projectRequestDTO);
         Project savedProject = projectRepository.save(project);
@@ -39,27 +47,27 @@ public class ProjectServiceImp implements ProjectService {
         productBacklogService.createProductBacklog(savedProject);
 
         // The creator owns the project: without this membership nobody but an admin could access it.
-        projectMembershipRepository.save(org.example.scrumproject.entity.ProjectMembership.builder()
+        projectMembershipRepository.save(ProjectMembership.builder()
                 .project(savedProject)
                 .user(creator)
-                .roles(new java.util.HashSet<>(java.util.Set.of(org.example.scrumproject.enums.Role.PRODUCT_OWNER)))
+                .roles(new HashSet<>(Set.of(Role.PRODUCT_OWNER)))
                 .build());
 
         return mapper.toResponseDto(savedProject);
     }
 
     @Override
-    public void addMemberToProject(Long projectId, org.example.scrumproject.dto.membership.AddMemberRequestDto request) {
-        Project project = self.findEntityById(projectId);
-        org.example.scrumproject.entity.User user = userRepository.findById(request.getUserId())
-                .orElseThrow(() -> new org.example.scrumproject.exception.UserNotFoundException("User not found with id: " + request.getUserId()));
+    public void addMemberToProject(Long projectId, AddMemberRequestDto request) {
+        Project project = findEntityById(projectId);
+        User user = userRepository.findById(request.getUserId())
+                .orElseThrow(() -> new UserNotFoundException("User not found with id: " + request.getUserId()));
 
-        org.example.scrumproject.entity.ProjectMembership membership = projectMembershipRepository
+        ProjectMembership membership = projectMembershipRepository
                 .findByProjectIdAndUserId(projectId, request.getUserId())
-                .orElse(org.example.scrumproject.entity.ProjectMembership.builder()
+                .orElse(ProjectMembership.builder()
                         .project(project)
                         .user(user)
-                        .roles(new java.util.HashSet<>())
+                        .roles(new HashSet<>())
                         .build());
 
         membership.getRoles().addAll(request.getRoles());
@@ -67,11 +75,11 @@ public class ProjectServiceImp implements ProjectService {
     }
 
     @Override
-    public void updateMemberRoles(Long projectId, Long userId, org.example.scrumproject.dto.membership.UpdateMemberRequestDto request) {
-        self.findEntityById(projectId);
-        org.example.scrumproject.entity.ProjectMembership membership = projectMembershipRepository
+    public void updateMemberRoles(Long projectId, Long userId, UpdateMemberRequestDto request) {
+        findEntityById(projectId);
+        ProjectMembership membership = projectMembershipRepository
                 .findByProjectIdAndUserId(projectId, userId)
-                .orElseThrow(() -> new org.example.scrumproject.exception.MemberNotFoundException("Membership not found for project " + projectId + " and user " + userId));
+                .orElseThrow(() -> new MemberNotFoundException("Membership not found for project " + projectId + " and user " + userId));
 
         membership.getRoles().clear();
         membership.getRoles().addAll(request.getRoles());
@@ -80,23 +88,23 @@ public class ProjectServiceImp implements ProjectService {
 
     @Override
     public void removeMemberFromProject(Long projectId, Long userId) {
-        self.findEntityById(projectId);
-        org.example.scrumproject.entity.ProjectMembership membership = projectMembershipRepository
+        findEntityById(projectId);
+        ProjectMembership membership = projectMembershipRepository
                 .findByProjectIdAndUserId(projectId, userId)
-                .orElseThrow(() -> new org.example.scrumproject.exception.MemberNotFoundException("Membership not found for project " + projectId + " and user " + userId));
+                .orElseThrow(() -> new MemberNotFoundException("Membership not found for project " + projectId + " and user " + userId));
 
         projectMembershipRepository.delete(membership);
     }
 
     @Override
     public void deleteProject(Long id) {
-        Project project = self.findEntityById(id);
+        Project project = findEntityById(id);
         projectRepository.delete(project);
     }
 
     @Override
     public ProjectResponseDto updateProject(Long id, ProjectRequestDTO dto) {
-        Project project = self.findEntityById(id);
+        Project project = findEntityById(id);
         mapper.updateProjectFromDto(dto, project);
         Project savedProject = projectRepository.save(project);
         return mapper.toResponseDto(savedProject);
@@ -121,12 +129,12 @@ public class ProjectServiceImp implements ProjectService {
     @Override
     @Transactional(readOnly = true)
     public ProjectDetailsDto getProject(Long id) {
-        return mapper.toProjectDetailsDto(self.findEntityById(id));
+        return mapper.toProjectDetailsDto(findEntityById(id));
     }
 
     @Override
     @Transactional(readOnly = true)
-    public org.example.scrumproject.entity.Project findEntityById(Long id) {
+    public Project findEntityById(Long id) {
         return projectRepository.findById(id)
                 .orElseThrow(() -> new ProjectNotFoundException("Project not found with id: " + id));
     }

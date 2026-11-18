@@ -24,6 +24,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.*;
+import org.example.scrumproject.repository.ProjectMembershipRepository;
 
 class TaskServiceImplTest {
 
@@ -36,7 +37,7 @@ class TaskServiceImplTest {
     @Mock
     private TaskMapper taskMapper;
     @Mock
-    private org.example.scrumproject.repository.ProjectMembershipRepository projectMembershipRepository;
+    private ProjectMembershipRepository projectMembershipRepository;
 
     @InjectMocks
     private TaskServiceImpl taskService;

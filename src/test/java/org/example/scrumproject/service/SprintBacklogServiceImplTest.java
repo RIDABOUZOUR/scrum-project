@@ -17,6 +17,10 @@ import java.util.Optional;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.*;
+import org.assertj.core.api.Assertions;
+import org.example.scrumproject.enums.SprintStatus;
+import org.example.scrumproject.exception.BusinessRuleException;
+import org.example.scrumproject.exception.UserStoryNotFoundException;
 
 @ExtendWith(MockitoExtension.class)
 class SprintBacklogServiceImplTest {
@@ -85,20 +89,20 @@ class SprintBacklogServiceImplTest {
     void addStoryToBacklog_StoryFromOtherProject_Rejected() {
         when(sprintBacklogRepository.findBySprintIdAndSprintProjectId(1L, 1L)).thenReturn(Optional.of(backlog));
         when(userStoryService.findEntityInProject(1L, 99L))
-                .thenThrow(new org.example.scrumproject.exception.UserStoryNotFoundException("not in project"));
+                .thenThrow(new UserStoryNotFoundException("not in project"));
 
-        org.assertj.core.api.Assertions.assertThatThrownBy(() -> sprintBacklogService.addStoryToBacklog(1L, 1L, 99L))
-                .isInstanceOf(org.example.scrumproject.exception.UserStoryNotFoundException.class);
+        Assertions.assertThatThrownBy(() -> sprintBacklogService.addStoryToBacklog(1L, 1L, 99L))
+                .isInstanceOf(UserStoryNotFoundException.class);
         verify(sprintBacklogRepository, never()).save(any());
     }
 
     @Test
     void addStoryToBacklog_CompletedSprint_Rejected() {
-        sprint.setStatus(org.example.scrumproject.enums.SprintStatus.COMPLETED);
+        sprint.setStatus(SprintStatus.COMPLETED);
         when(sprintBacklogRepository.findBySprintIdAndSprintProjectId(1L, 1L)).thenReturn(Optional.of(backlog));
 
-        org.assertj.core.api.Assertions.assertThatThrownBy(() -> sprintBacklogService.addStoryToBacklog(1L, 1L, 1L))
-                .isInstanceOf(org.example.scrumproject.exception.BusinessRuleException.class);
+        Assertions.assertThatThrownBy(() -> sprintBacklogService.addStoryToBacklog(1L, 1L, 1L))
+                .isInstanceOf(BusinessRuleException.class);
         verify(sprintBacklogRepository, never()).save(any());
     }
 }
