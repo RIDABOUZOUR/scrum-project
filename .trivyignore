@@ -1,0 +1,10 @@
+# Vulnerabilities reviewed and accepted. Keep this list short, justified and time-boxed:
+# an entry stops being ignored after its exp: date, which forces a new review.
+
+# spring-webmvc 6.2.x, fixed only in Spring Framework 7 (Spring Boot 4). Not exploitable here:
+# the application is a pure JSON REST API (@RestController only) and uses neither XsltView /
+# XSLT nor server-side view rendering. Remove when migrating to Spring Boot 4.
+# RCE via improper path limitation in XsltView
+CVE-2026-47884 exp:2027-02-18
+# Stream corruption in Server-Sent Events (SSE) with view rendering; no SSE endpoint exists
+CVE-2026-47890 exp:2027-02-18

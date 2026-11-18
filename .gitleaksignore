@@ -1,0 +1,4 @@
+# Findings reviewed and accepted as non-secrets. One fingerprint per line (commit:file:rule:line).
+#
+# Test-only JWT signing key in a unit test (introduced in c421039, never used outside tests).
+c42103986fbfaf6eb13c106eb792ba6297652119:src/test/java/org/example/scrumproject/security/JwtServiceTest.java:generic-api-key:24

@@ -96,24 +96,27 @@ jobs:
   docker:
     name: Docker images and vulnerability scan
     runs-on: ubuntu-latest
+    # Third-party actions are pinned to a commit SHA: a tag can be moved to other code, a commit cannot.
     needs: [backend, frontend]
     steps:
       - uses: actions/checkout@v4
       - run: docker build -t scrum-backend:ci .
       - run: docker build -t scrum-frontend:ci frontend
       - name: Scan backend image
-        uses: aquasecurity/trivy-action@0.28.0
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
         with:
           image-ref: scrum-backend:ci
           severity: CRITICAL
           ignore-unfixed: true
+          trivyignores: .trivyignore
           exit-code: '1'
       - name: Scan frontend image
-        uses: aquasecurity/trivy-action@0.28.0
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
         with:
           image-ref: scrum-frontend:ci
           severity: CRITICAL
           ignore-unfixed: true
+          trivyignores: .trivyignore
           exit-code: '1'
 
   secrets:
@@ -124,6 +127,6 @@ jobs:
         with:
           fetch-depth: 0
       # Scans the commits of the push / pull request
-      - uses: gitleaks/gitleaks-action@v2
+      - uses: gitleaks/gitleaks-action@ff98106e4c7b2bc287b24eaf42907196329070c7 # v2.3.9
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
