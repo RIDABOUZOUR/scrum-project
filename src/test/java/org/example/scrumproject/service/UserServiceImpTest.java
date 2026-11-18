@@ -228,4 +228,27 @@ class UserServiceImpTest {
         assertThat(found).isNotNull();
         assertThat(found.getId()).isEqualTo(1L);
     }
+
+    @Test
+    void changePassword_WithCorrectCurrentPassword_EncodesNewOne() {
+        when(self.findEntityByUsername("testuser")).thenReturn(user);
+        when(passwordEncoder.matches("old-password", "$2a$10$hashedPassword")).thenReturn(true);
+        when(passwordEncoder.encode("new-password")).thenReturn("$2a$10$newHash");
+
+        service.changePassword("testuser", "old-password", "new-password");
+
+        assertThat(user.getPassword()).isEqualTo("$2a$10$newHash");
+        verify(repository).save(user);
+    }
+
+    @Test
+    void changePassword_WithWrongCurrentPassword_Rejected() {
+        when(self.findEntityByUsername("testuser")).thenReturn(user);
+        when(passwordEncoder.matches("wrong", "$2a$10$hashedPassword")).thenReturn(false);
+
+        assertThatThrownBy(() -> service.changePassword("testuser", "wrong", "new-password"))
+                .isInstanceOf(IllegalArgumentException.class)
+                .hasMessageContaining("Current password is incorrect");
+        verify(repository, never()).save(any());
+    }
 }

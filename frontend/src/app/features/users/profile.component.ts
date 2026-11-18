@@ -29,6 +29,7 @@ export class ProfileComponent implements OnInit {
   tasks: Task[] = [];
   tasksLoading = true;
 
+  currentPassword = '';
   newPassword = '';
   confirmPassword = '';
   passwordSaving = false;
@@ -64,6 +65,10 @@ export class ProfileComponent implements OnInit {
 
   changePassword(): void {
     this.passwordError = '';
+    if (!this.currentPassword) {
+      this.passwordError = 'Please enter your current password.';
+      return;
+    }
     if (!this.newPassword) {
       this.passwordError = 'Please enter a new password.';
       return;
@@ -76,17 +81,13 @@ export class ProfileComponent implements OnInit {
       this.passwordError = 'Passwords do not match.';
       return;
     }
-    if (!this.user) return;
     this.passwordSaving = true;
     this.usersService
-      .update(this.user.userId, {
-        username: this.user.username,
-        email: this.user.email,
-        password: this.newPassword,
-      })
+      .changeMyPassword(this.currentPassword, this.newPassword)
       .subscribe({
         next: () => {
           this.passwordSaving = false;
+          this.currentPassword = '';
           this.newPassword = '';
           this.confirmPassword = '';
           this.toast.success('Password updated successfully.');

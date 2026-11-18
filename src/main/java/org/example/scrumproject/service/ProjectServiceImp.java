@@ -115,17 +115,7 @@ public class ProjectServiceImp implements ProjectService {
     }
 
     private PageResponseDTO<ProjectResponseDto> toPageResponse(Page<Project> page) {
-        PageResponseDTO<ProjectResponseDto> response = new PageResponseDTO<>();
-        response.setContent(
-                page.getContent().stream()
-                        .map(mapper::toResponseDto)
-                        .toList()
-        );
-        response.setPage(page.getNumber());
-        response.setSize(page.getSize());
-        response.setTotalElements(page.getTotalElements());
-        response.setTotalPages(page.getTotalPages());
-        return response;
+        return PageResponseDTO.from(page, mapper::toResponseDto);
     }
 
     @Override

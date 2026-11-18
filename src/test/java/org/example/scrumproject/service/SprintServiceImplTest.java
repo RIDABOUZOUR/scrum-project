@@ -5,6 +5,7 @@ import org.example.scrumproject.dto.sprint.SprintResponseDto;
 import org.example.scrumproject.entity.*;
 import org.example.scrumproject.enums.SprintStatus;
 import org.example.scrumproject.enums.Status;
+import org.example.scrumproject.exception.BusinessRuleException;
 import org.example.scrumproject.exception.SprintNotFoundException;
 import org.example.scrumproject.mapper.SprintMapper;
 import org.example.scrumproject.mapper.UserStoryMapper;
@@ -94,16 +95,6 @@ class SprintServiceImplTest {
     }
 
     @Test
-    void createSprint_InvalidDates_ThrowsException() {
-        requestDto.setStartDate(LocalDate.now().plusDays(5));
-        requestDto.setEndDate(LocalDate.now().plusDays(2));
-
-        assertThatThrownBy(() -> sprintService.createSprint(1L, requestDto))
-                .isInstanceOf(IllegalArgumentException.class)
-                .hasMessageContaining("start date cannot be after end date");
-    }
-
-    @Test
     void startSprint_Success() {
         when(sprintRepository.findByIdAndProjectId(1L, 1L)).thenReturn(Optional.of(sprint));
         when(sprintRepository.findByProjectIdAndStatus(1L, SprintStatus.ACTIVE)).thenReturn(Optional.empty());
@@ -123,7 +114,7 @@ class SprintServiceImplTest {
         when(sprintRepository.findByProjectIdAndStatus(1L, SprintStatus.ACTIVE)).thenReturn(Optional.of(new Sprint()));
 
         assertThatThrownBy(() -> sprintService.startSprint(1L, 1L))
-                .isInstanceOf(IllegalStateException.class)
+                .isInstanceOf(BusinessRuleException.class)
                 .hasMessageContaining("Project already has an active sprint");
     }
 
@@ -133,6 +124,7 @@ class SprintServiceImplTest {
         userStory.setSprintBacklog(backlog);
         backlog.setUserStories(Collections.singletonList(userStory));
         sprint.setSprintBacklog(backlog);
+        sprint.setStatus(SprintStatus.ACTIVE);
 
         when(sprintRepository.findByIdAndProjectId(1L, 1L)).thenReturn(Optional.of(sprint));
         when(sprintRepository.save(any(Sprint.class))).thenReturn(sprint);
@@ -209,5 +201,45 @@ class SprintServiceImplTest {
         List<SprintResponseDto> results = sprintService.getSprintsByProject(1L);
 
         assertThat(results).hasSize(1);
+    }
+
+    @Test
+    void startSprint_Completed_Rejected() {
+        sprint.setStatus(SprintStatus.COMPLETED);
+        when(sprintRepository.findByIdAndProjectId(1L, 1L)).thenReturn(Optional.of(sprint));
+
+        assertThatThrownBy(() -> sprintService.startSprint(1L, 1L))
+                .isInstanceOf(BusinessRuleException.class)
+                .hasMessageContaining("COMPLETED to ACTIVE");
+        verify(sprintRepository, never()).save(any());
+    }
+
+    @Test
+    void completeSprint_Planned_Rejected() {
+        when(sprintRepository.findByIdAndProjectId(1L, 1L)).thenReturn(Optional.of(sprint));
+
+        assertThatThrownBy(() -> sprintService.completeSprint(1L, 1L))
+                .isInstanceOf(BusinessRuleException.class)
+                .hasMessageContaining("PLANNED to COMPLETED");
+    }
+
+    @Test
+    void updateSprint_Completed_Rejected() {
+        sprint.setStatus(SprintStatus.COMPLETED);
+        when(sprintRepository.findByIdAndProjectId(1L, 1L)).thenReturn(Optional.of(sprint));
+
+        assertThatThrownBy(() -> sprintService.updateSprint(1L, 1L, requestDto))
+                .isInstanceOf(BusinessRuleException.class);
+        verify(sprintMapper, never()).updateSprintFromDto(any(), any());
+    }
+
+    @Test
+    void deleteSprint_Active_Rejected() {
+        sprint.setStatus(SprintStatus.ACTIVE);
+        when(sprintRepository.findByIdAndProjectId(1L, 1L)).thenReturn(Optional.of(sprint));
+
+        assertThatThrownBy(() -> sprintService.deleteSprint(1L, 1L))
+                .isInstanceOf(BusinessRuleException.class);
+        verify(sprintRepository, never()).delete(any());
     }
 }

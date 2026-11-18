@@ -12,7 +12,6 @@ import org.example.scrumproject.exception.EpicNotFoundException;
 import org.example.scrumproject.mapper.EpicMapper;
 import org.example.scrumproject.repository.EpicRepository;
 import org.example.scrumproject.repository.UserStoryRepository;
-import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -69,16 +68,7 @@ public class EpicServiceImpl implements EpicService {
     @Override
     @Transactional(readOnly = true)
     public PageResponseDTO<EpicResponseDto> getAllEpicsByProject(Long projectId, Pageable pageable) {
-        Page<Epic> page = epicRepository.findAllByProductBacklogProjectId(projectId, pageable);
-        PageResponseDTO<EpicResponseDto> response = new PageResponseDTO<>();
-        response.setContent(page.getContent().stream()
-                .map(epicMapper::toResponseDto)
-                .toList());
-        response.setPage(page.getNumber());
-        response.setSize(page.getSize());
-        response.setTotalElements(page.getTotalElements());
-        response.setTotalPages(page.getTotalPages());
-        return response;
+        return PageResponseDTO.from(epicRepository.findAllByProductBacklogProjectId(projectId, pageable), epicMapper::toResponseDto);
     }
 
     @Override

@@ -105,7 +105,7 @@ export class SprintBoardComponent implements OnInit {
 
   move(story: UserStory, status: string): void {
     if (story.status === status) return;
-    this.userStoriesService.update(this.projectId, story.id, { description: story.description, priority: story.priority, status }).subscribe({
+    this.userStoriesService.updateStatus(this.projectId, story.id, status).subscribe({
       next: (updated) => (this.stories = this.stories.map((s) => (s.id === updated.id ? updated : s))),
       error: (err) => (this.toast.error(err.error?.message || err.message || 'Failed to update story')),
     });

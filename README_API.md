@@ -16,6 +16,7 @@ Every endpoint except `/api/auth/login` and `/api/auth/register` requires a JWT.
 |---|---|---|
 | `GET /api/users`, `POST /api/users`, `DELETE /api/users/{id}` | admin | admin |
 | `GET/PUT /api/users/{id}` | admin or the user themself | admin or the user themself |
+| `PUT /api/users/me/password` (`currentPassword`, `newPassword`) | — | the authenticated user; only an admin can set a password through `PUT /api/users/{id}` |
 | `GET /api/users/directory` (id + username only) | any authenticated user | — |
 | `GET /api/projects` | only the projects you are a member of (admins see all) | — |
 | `POST /api/projects` | — | any authenticated user; the creator becomes `PRODUCT_OWNER` |
@@ -24,9 +25,15 @@ Every endpoint except `/api/auth/login` and `/api/auth/register` requires a JWT.
 | Members (`/projects/{id}/members`) | — | `PRODUCT_OWNER` or `SCRUM_MASTER` |
 | Epics: create / update / delete | — | `PRODUCT_OWNER` or `SCRUM_MASTER` |
 | User stories: create / delete | — | `PRODUCT_OWNER` or `SCRUM_MASTER` |
-| User stories: update (e.g. status on the board) | — | any project member |
+| User stories: `PUT` (full replacement) and `PATCH .../{id}/status` | — | any project member |
 | Sprints and sprint backlog: all writes | — | `PRODUCT_OWNER` or `SCRUM_MASTER` |
 | Tasks: all writes | — | any project member; assignee must be a project member |
+
+**Sprint lifecycle:** `PLANNED → ACTIVE → COMPLETED`, through `POST .../start` and `POST .../complete` only. `PUT` ignores `status`. A project has at most one active sprint. A completed sprint, and its backlog, can no longer be changed. An active sprint cannot be deleted. A rule violation returns **409**.
+
+**User story updates:** `PUT` replaces the story, so omitting `epicId` unlinks the epic. To change only the status, use `PATCH /api/projects/{projectId}/productbacklog/userstories/{id}/status` with `{"status":"DONE"}`.
+
+**Errors** use RFC 7807 (`application/problem+json`): `type`, `title`, `status`, `detail`, plus `error`, `message`, `timestamp`. Validation errors (400) also include `fieldErrors`.
 
 **First admin:** set `ADMIN_USERNAME`, `ADMIN_PASSWORD` (at least 12 characters) and `ADMIN_EMAIL`. The account is created at startup if that username does not exist yet.
 

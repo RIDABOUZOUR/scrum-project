@@ -52,20 +52,30 @@ describe('ProfileComponent', () => {
   });
 
   it('blocks password change when fields mismatch', () => {
+    component.currentPassword = 'oldpassword';
     component.newPassword = 'short1';
     component.confirmPassword = 'different1';
     component.changePassword();
     expect(component.passwordError).toContain('match');
   });
 
-  it('updates password via UsersService', () => {
+  it('requires the current password', () => {
     component.newPassword = 'newpassword';
     component.confirmPassword = 'newpassword';
     component.changePassword();
-    const req = httpMock.expectOne(`${environment.apiUrl}/users/1`);
+    expect(component.passwordError).toContain('current password');
+  });
+
+  it('changes password via /users/me/password', () => {
+    component.currentPassword = 'oldpassword';
+    component.newPassword = 'newpassword';
+    component.confirmPassword = 'newpassword';
+    component.changePassword();
+    const req = httpMock.expectOne(`${environment.apiUrl}/users/me/password`);
     expect(req.request.method).toBe('PUT');
-    expect(req.request.body.password).toBe('newpassword');
-    req.flush({ id: 1, username: 'alice', email: 'a@b.c' });
+    expect(req.request.body).toEqual({ currentPassword: 'oldpassword', newPassword: 'newpassword' });
+    req.flush(null);
     expect(component.newPassword).toBe('');
+    expect(component.currentPassword).toBe('');
   });
 });

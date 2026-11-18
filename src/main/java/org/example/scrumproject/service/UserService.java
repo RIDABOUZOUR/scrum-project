@@ -10,6 +10,7 @@ public interface UserService {
     UserResponseDto addUser(UserRequestDto userRequestDto);
     void deleteUser(Long id);
     UserResponseDto updateUser(Long id, UserRequestDto dto);
+    void changePassword(String username, String currentPassword, String newPassword);
     PageResponseDTO<UserResponseDto> getAllUsers(Pageable pageable);
     java.util.List<org.example.scrumproject.dto.user.UserSummaryDto> getDirectory();
     UserDetailsDto getUser(Long id);

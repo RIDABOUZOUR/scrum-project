@@ -38,6 +38,14 @@ export class UserStoriesService {
     );
   }
 
+  /** Changes only the status; other fields (epic, priority...) are kept. */
+  updateStatus(projectId: number | string, id: number | string, status: string): Observable<UserStory> {
+    return this.http.patch<UserStory>(
+      `${environment.apiUrl}/projects/${projectId}/productbacklog/userstories/${id}/status`,
+      { status }
+    );
+  }
+
   delete(projectId: number | string, id: number | string): Observable<void> {
     return this.http.delete<void>(
       `${environment.apiUrl}/projects/${projectId}/productbacklog/userstories/${id}`

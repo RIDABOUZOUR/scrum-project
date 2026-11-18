@@ -5,7 +5,9 @@ import org.example.scrumproject.dto.sprint.SprintBacklogResponseDto;
 import org.example.scrumproject.entity.Sprint;
 import org.example.scrumproject.entity.SprintBacklog;
 import org.example.scrumproject.entity.UserStory;
+import org.example.scrumproject.enums.SprintStatus;
 import org.example.scrumproject.enums.Status;
+import org.example.scrumproject.exception.BusinessRuleException;
 import org.example.scrumproject.exception.SprintBacklogNotFoundException;
 import org.example.scrumproject.mapper.SprintMapper;
 import org.example.scrumproject.repository.SprintBacklogRepository;
@@ -48,6 +50,7 @@ public class SprintBacklogServiceImpl implements SprintBacklogService {
     @Override
     public SprintBacklogResponseDto addStoryToBacklog(Long projectId, Long sprintId, Long storyId) {
         SprintBacklog backlog = findEntityInProject(projectId, sprintId);
+        requireNotCompleted(backlog);
         // The story must belong to the same project as the sprint
         UserStory story = userStoryService.findEntityInProject(projectId, storyId);
 
@@ -65,7 +68,7 @@ public class SprintBacklogServiceImpl implements SprintBacklogService {
             backlog.getUserStories().add(story);
         }
 
-        story.setStatus(Status.IN_PROGRESS);
+        // Planning a story does not mean work has started: its status is left unchanged.
 
         return sprintMapper.toBacklogResponseDto(sprintBacklogRepository.save(backlog));
     }
@@ -73,6 +76,7 @@ public class SprintBacklogServiceImpl implements SprintBacklogService {
     @Override
     public SprintBacklogResponseDto removeStoryFromBacklog(Long projectId, Long sprintId, Long storyId) {
         SprintBacklog backlog = findEntityInProject(projectId, sprintId);
+        requireNotCompleted(backlog);
         UserStory story = userStoryService.findEntityInProject(projectId, storyId);
 
         if (backlog.getUserStories() != null) {
@@ -84,5 +88,11 @@ public class SprintBacklogServiceImpl implements SprintBacklogService {
         }
 
         return sprintMapper.toBacklogResponseDto(sprintBacklogRepository.save(backlog));
+    }
+
+    private void requireNotCompleted(SprintBacklog backlog) {
+        if (backlog.getSprint() != null && backlog.getSprint().getStatus() == SprintStatus.COMPLETED) {
+            throw new BusinessRuleException("The backlog of a completed sprint cannot be changed");
+        }
     }
 }

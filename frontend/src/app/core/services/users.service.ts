@@ -37,6 +37,11 @@ export class UsersService {
     return this.http.delete<void>(`${this.base}/${id}`);
   }
 
+  /** Changes the authenticated user's password; the current password is required. */
+  changeMyPassword(currentPassword: string, newPassword: string): Observable<void> {
+    return this.http.put<void>(`${this.base}/me/password`, { currentPassword, newPassword });
+  }
+
   myTasks(): Observable<Task[]> {
     return this.http.get<Task[]>(`${this.base}/me/tasks`);
   }

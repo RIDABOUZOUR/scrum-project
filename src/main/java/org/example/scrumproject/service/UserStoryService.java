@@ -11,6 +11,7 @@ public interface UserStoryService {
     UserStoryResponseDto getUserStory(Long projectId, Long id);
     void deleteUserStory(Long projectId, Long id);
     UserStoryResponseDto updateUserStory(Long projectId, Long id, UserStoryRequestDto dto);
+    UserStoryResponseDto updateStatus(Long projectId, Long id, org.example.scrumproject.enums.Status status);
     PageResponseDTO<UserStoryResponseDto> getAllUserStoriesByProject(Long projectId, Pageable pageable);
 
     /** Returns the story only if it belongs to the given project, otherwise throws {@code UserStoryNotFoundException}. */

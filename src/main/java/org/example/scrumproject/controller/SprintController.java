@@ -5,6 +5,8 @@ import lombok.RequiredArgsConstructor;
 import org.example.scrumproject.dto.sprint.SprintRequestDto;
 import org.example.scrumproject.dto.sprint.SprintResponseDto;
 import org.example.scrumproject.service.SprintService;
+import org.example.scrumproject.validation.OnCreate;
+import org.springframework.validation.annotation.Validated;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -27,7 +29,7 @@ public class SprintController {
     @PreAuthorize(CAN_MANAGE)
     public ResponseEntity<SprintResponseDto> createSprint(
             @PathVariable("projectId") Long projectId,
-            @Valid @RequestBody SprintRequestDto dto) {
+            @Validated(OnCreate.class) @RequestBody SprintRequestDto dto) {
         return new ResponseEntity<>(sprintService.createSprint(projectId, dto), HttpStatus.CREATED);
     }
 

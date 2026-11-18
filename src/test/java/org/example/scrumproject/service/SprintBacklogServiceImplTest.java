@@ -77,7 +77,7 @@ class SprintBacklogServiceImplTest {
 
         assertThat(result).isNotNull();
         assertThat(story.getSprintBacklog()).isEqualTo(backlog);
-        assertThat(story.getStatus()).isEqualTo(Status.IN_PROGRESS);
+        assertThat(story.getStatus()).isEqualTo(Status.TODO); // planning does not start work
         verify(sprintBacklogRepository).save(backlog);
     }
 
@@ -89,6 +89,16 @@ class SprintBacklogServiceImplTest {
 
         org.assertj.core.api.Assertions.assertThatThrownBy(() -> sprintBacklogService.addStoryToBacklog(1L, 1L, 99L))
                 .isInstanceOf(org.example.scrumproject.exception.UserStoryNotFoundException.class);
+        verify(sprintBacklogRepository, never()).save(any());
+    }
+
+    @Test
+    void addStoryToBacklog_CompletedSprint_Rejected() {
+        sprint.setStatus(org.example.scrumproject.enums.SprintStatus.COMPLETED);
+        when(sprintBacklogRepository.findBySprintIdAndSprintProjectId(1L, 1L)).thenReturn(Optional.of(backlog));
+
+        org.assertj.core.api.Assertions.assertThatThrownBy(() -> sprintBacklogService.addStoryToBacklog(1L, 1L, 1L))
+                .isInstanceOf(org.example.scrumproject.exception.BusinessRuleException.class);
         verify(sprintBacklogRepository, never()).save(any());
     }
 }

@@ -10,6 +10,8 @@ import org.example.scrumproject.dto.project.ProjectRequestDTO;
 import org.example.scrumproject.dto.project.ProjectResponseDto;
 import org.example.scrumproject.security.ProjectSecurity;
 import org.example.scrumproject.service.ProjectService;
+import org.example.scrumproject.validation.OnCreate;
+import org.springframework.validation.annotation.Validated;
 import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -27,7 +29,7 @@ public class ProjectController {
     /** Any authenticated user may create a project; they become its PRODUCT_OWNER. */
     @PostMapping
     public ResponseEntity<ProjectResponseDto> createProject(
-            @Valid @RequestBody ProjectRequestDTO projectRequestDTO,
+            @Validated(OnCreate.class) @RequestBody ProjectRequestDTO projectRequestDTO,
             Authentication authentication) {
         ProjectResponseDto projectResponseDto = service.addProject(projectRequestDTO, authentication.getName());
         return ResponseEntity.status(HttpStatus.CREATED).body(projectResponseDto);

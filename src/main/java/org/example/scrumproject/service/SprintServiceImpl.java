@@ -6,6 +6,7 @@ import org.example.scrumproject.dto.sprint.SprintResponseDto;
 import org.example.scrumproject.entity.*;
 import org.example.scrumproject.enums.SprintStatus;
 import org.example.scrumproject.enums.Status;
+import org.example.scrumproject.exception.BusinessRuleException;
 import org.example.scrumproject.exception.SprintNotFoundException;
 import org.example.scrumproject.mapper.SprintMapper;
 import org.example.scrumproject.repository.SprintRepository;
@@ -28,8 +29,6 @@ public class SprintServiceImpl implements SprintService {
 
     @Override
     public SprintResponseDto createSprint(Long projectId, SprintRequestDto dto) {
-        validateDates(dto);
-
         Project project = projectService.findEntityById(projectId);
 
         Sprint sprint = sprintMapper.toEntity(dto);
@@ -47,10 +46,11 @@ public class SprintServiceImpl implements SprintService {
     @Override
     public SprintResponseDto startSprint(Long projectId, Long sprintId) {
         Sprint sprint = findEntityInProject(projectId, sprintId);
+        requireTransition(sprint, SprintStatus.ACTIVE);
 
         sprintRepository.findByProjectIdAndStatus(projectId, SprintStatus.ACTIVE)
                 .ifPresent(s -> {
-                    throw new IllegalStateException("Project already has an active sprint: " + s.getId());
+                    throw new BusinessRuleException("Project already has an active sprint: " + s.getId());
                 });
 
         sprint.setStatus(SprintStatus.ACTIVE);
@@ -62,6 +62,7 @@ public class SprintServiceImpl implements SprintService {
     @Override
     public SprintResponseDto completeSprint(Long projectId, Long sprintId) {
         Sprint sprint = findEntityInProject(projectId, sprintId);
+        requireTransition(sprint, SprintStatus.COMPLETED);
 
         SprintBacklog backlog = sprint.getSprintBacklog();
         if (backlog != null && backlog.getUserStories() != null) {
@@ -95,8 +96,10 @@ public class SprintServiceImpl implements SprintService {
 
     @Override
     public SprintResponseDto updateSprint(Long projectId, Long sprintId, SprintRequestDto dto) {
-        validateDates(dto);
         Sprint sprint = findEntityInProject(projectId, sprintId);
+        if (sprint.getStatus() == SprintStatus.COMPLETED) {
+            throw new BusinessRuleException("A completed sprint cannot be modified");
+        }
         sprintMapper.updateSprintFromDto(dto, sprint);
         return sprintMapper.toResponseDto(sprintRepository.save(sprint));
     }
@@ -104,6 +107,9 @@ public class SprintServiceImpl implements SprintService {
     @Override
     public void deleteSprint(Long projectId, Long sprintId) {
         Sprint sprint = findEntityInProject(projectId, sprintId);
+        if (sprint.getStatus() == SprintStatus.ACTIVE) {
+            throw new BusinessRuleException("An active sprint cannot be deleted; complete it first");
+        }
         SprintBacklog backlog = sprint.getSprintBacklog();
 
         if (backlog != null && backlog.getUserStories() != null) {
@@ -123,9 +129,10 @@ public class SprintServiceImpl implements SprintService {
                         "Sprint not found with id: " + sprintId + " in project " + projectId));
     }
 
-    private void validateDates(SprintRequestDto dto) {
-        if (dto.getStartDate() != null && dto.getEndDate() != null && dto.getStartDate().isAfter(dto.getEndDate())) {
-            throw new IllegalArgumentException("Sprint start date cannot be after end date");
+    private void requireTransition(Sprint sprint, SprintStatus target) {
+        SprintStatus current = sprint.getStatus() == null ? SprintStatus.PLANNED : sprint.getStatus();
+        if (!current.canTransitionTo(target)) {
+            throw new BusinessRuleException("Sprint " + sprint.getId() + " cannot go from " + current + " to " + target);
         }
     }
 }

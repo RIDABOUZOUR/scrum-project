@@ -12,7 +12,7 @@ import { UsersService } from '../../core/services/users.service';
 import { ToastService } from '../../core/services/toast.service';
 import { SpinnerComponent } from '../../shared/spinner/spinner.component';
 import { Epic, EpicDetails, ProjectDetails, Sprint, SprintBacklog, Task, UserStory, UserSummary } from '../../core/models/domain';
-import { PRIORITY_OPTIONS, ROLE_OPTIONS, SPRINT_STATUS_OPTIONS, STATUS_OPTIONS } from '../../core/models/enums';
+import { PRIORITY_OPTIONS, ROLE_OPTIONS, STATUS_OPTIONS } from '../../core/models/enums';
 
 @Component({
   selector: 'app-project-detail',
@@ -50,7 +50,6 @@ export class ProjectDetailComponent implements OnInit {
 
   priorityOptions = PRIORITY_OPTIONS;
   statusOptions = STATUS_OPTIONS;
-  sprintStatusOptions = SPRINT_STATUS_OPTIONS;
   roleOptions = ROLE_OPTIONS;
 
   showEpicForm = false;
@@ -73,7 +72,6 @@ export class ProjectDetailComponent implements OnInit {
   newSprintGoal = '';
   newSprintStart = '';
   newSprintEnd = '';
-  newSprintStatus = SPRINT_STATUS_OPTIONS[0];
   editingSprintId: number | null = null;
 
   expandedStory: number | null = null;
@@ -400,7 +398,6 @@ export class ProjectDetailComponent implements OnInit {
     this.newSprintGoal = '';
     this.newSprintStart = new Date().toISOString().split('T')[0];
     this.newSprintEnd = '';
-    this.newSprintStatus = this.sprintStatusOptions[0];
   }
 
   editSprint(sprint: Sprint): void {
@@ -409,7 +406,6 @@ export class ProjectDetailComponent implements OnInit {
     this.newSprintGoal = sprint.goal;
     this.newSprintStart = sprint.startDate;
     this.newSprintEnd = sprint.endDate;
-    this.newSprintStatus = (sprint.status as any) || this.sprintStatusOptions[0];
   }
 
   saveSprint(): void {
@@ -418,7 +414,6 @@ export class ProjectDetailComponent implements OnInit {
       goal: this.newSprintGoal.trim(),
       startDate: this.newSprintStart,
       endDate: this.newSprintEnd,
-      status: this.newSprintStatus,
     };
     const obs = this.editingSprintId
       ? this.sprintsService.update(this.id, this.editingSprintId, dto)

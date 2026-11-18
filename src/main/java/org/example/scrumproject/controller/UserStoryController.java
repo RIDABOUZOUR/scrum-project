@@ -5,6 +5,7 @@ import lombok.RequiredArgsConstructor;
 import org.example.scrumproject.dto.page.PageResponseDTO;
 import org.example.scrumproject.dto.userstory.UserStoryRequestDto;
 import org.example.scrumproject.dto.userstory.UserStoryResponseDto;
+import org.example.scrumproject.dto.userstory.UserStoryStatusUpdateDto;
 import org.example.scrumproject.service.UserStoryService;
 import org.springframework.data.domain.Pageable;
 import org.springframework.http.ResponseEntity;
@@ -34,10 +35,18 @@ public class UserStoryController {
         return ResponseEntity.ok(userStoryService.getUserStory(projectId, id));
     }
 
+    /** Full replacement: fields absent from the body (e.g. epicId) are cleared. */
     @PutMapping("/{id}")
     public ResponseEntity<UserStoryResponseDto> updateUserStory(@PathVariable("projectId") Long projectId, @PathVariable("id") Long id,
                                                                 @Valid @RequestBody UserStoryRequestDto dto) {
         return ResponseEntity.ok(userStoryService.updateUserStory(projectId, id, dto));
+    }
+
+    /** Changes only the status (used by the sprint board). */
+    @PatchMapping("/{id}/status")
+    public ResponseEntity<UserStoryResponseDto> updateUserStoryStatus(@PathVariable("projectId") Long projectId, @PathVariable("id") Long id,
+                                                                      @Valid @RequestBody UserStoryStatusUpdateDto dto) {
+        return ResponseEntity.ok(userStoryService.updateStatus(projectId, id, dto.status()));
     }
 
     @DeleteMapping("/{id}")

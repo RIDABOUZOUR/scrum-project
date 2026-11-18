@@ -11,7 +11,6 @@ import org.example.scrumproject.exception.UserNotFoundException;
 import org.example.scrumproject.mapper.UserMapper;
 import org.example.scrumproject.repository.UserRepository;
 import org.springframework.context.annotation.Lazy;
-import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
@@ -69,20 +68,20 @@ public class UserServiceImp implements UserService {
     }
 
     @Override
+    public void changePassword(String username, String currentPassword, String newPassword) {
+        User user = self.findEntityByUsername(username);
+        if (!passwordEncoder.matches(currentPassword, user.getPassword())) {
+            // 400 rather than 401: a 401 would log the user out on the client
+            throw new IllegalArgumentException("Current password is incorrect");
+        }
+        user.setPassword(passwordEncoder.encode(newPassword));
+        userRepository.save(user);
+    }
+
+    @Override
     @Transactional(readOnly = true)
     public PageResponseDTO<UserResponseDto> getAllUsers(Pageable pageable) {
-        Page<User> page = userRepository.findAll(pageable);
-        PageResponseDTO<UserResponseDto> response = new PageResponseDTO<>();
-        response.setContent(
-                page.getContent().stream()
-                        .map(mapper::toResponseDto)
-                        .toList()
-        );
-        response.setPage(page.getNumber());
-        response.setSize(page.getSize());
-        response.setTotalElements(page.getTotalElements());
-        response.setTotalPages(page.getTotalPages());
-        return response;
+        return PageResponseDTO.from(userRepository.findAll(pageable), mapper::toResponseDto);
     }
 
     @Override
