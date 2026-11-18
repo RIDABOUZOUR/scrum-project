@@ -1,0 +1,82 @@
+<header class="mb-8">
+  <div>
+    <h1 class="text-2xl font-semibold text-slate-100">My Profile</h1>
+    <p class="text-slate-400 text-sm mt-1">Your account details and tasks</p>
+  </div>
+</header>
+
+@if (!user) {
+  <div class="glass p-6 rounded-2xl text-slate-400">No user session found.</div>
+} @else {
+  <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+    <!-- Account info -->
+    <div class="glass p-6 rounded-2xl lg:col-span-2 space-y-6">
+      <div>
+        <h2 class="text-lg font-semibold text-slate-100 mb-4">Account</h2>
+        <div class="flex items-center gap-4">
+          <div class="w-16 h-16 rounded-full bg-primary flex items-center justify-center font-semibold text-2xl text-white">
+            {{ user.username.charAt(0).toUpperCase() }}
+          </div>
+          <div>
+            <p class="text-slate-100 font-medium">{{ user.username }}</p>
+            <p class="text-sm text-slate-400">{{ user.email }}</p>
+            <div class="mt-1 flex flex-wrap gap-2">
+              @for (role of user.roles; track role) {
+                <span class="text-xs px-2 py-0.5 rounded-full bg-primary/15 text-primary">{{ pretty(role) }}</span>
+              }
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="border-t border-white/5 pt-6">
+        <h2 class="text-lg font-semibold text-slate-100 mb-4">Change Password</h2>
+        <div class="space-y-3 max-w-md">
+          <input [(ngModel)]="newPassword" type="password" placeholder="New password"
+            class="w-full px-3 py-2 rounded-lg bg-slate-900/50 border border-white/10 text-slate-100 focus:border-primary outline-none text-sm" />
+          <input [(ngModel)]="confirmPassword" type="password" placeholder="Confirm new password"
+            class="w-full px-3 py-2 rounded-lg bg-slate-900/50 border border-white/10 text-slate-100 focus:border-primary outline-none text-sm" />
+          @if (passwordError) {
+            <p class="text-xs text-red-300">{{ passwordError }}</p>
+          }
+          <button (click)="changePassword()" [disabled]="passwordSaving"
+            class="px-4 py-2 rounded-lg font-medium bg-primary hover:bg-primary-hover transition text-white disabled:opacity-50">
+            {{ passwordSaving ? 'Saving…' : 'Update Password' }}
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- My tasks summary -->
+    <div class="glass p-6 rounded-2xl">
+      <h2 class="text-lg font-semibold text-slate-100 mb-4">My Tasks</h2>
+      @if (tasksLoading) {
+        <app-spinner />
+      } @else if (tasks.length === 0) {
+        <p class="text-sm text-slate-400">You have no assigned tasks.</p>
+      } @else {
+        <div class="space-y-4">
+          @for (status of statusOptions; track status) {
+            @if (byStatus(status).length > 0) {
+              <div>
+                <p class="text-xs text-slate-400 mb-1">{{ pretty(status) }} ({{ byStatus(status).length }})</p>
+                <ul class="space-y-1">
+                  @for (task of byStatus(status); track task.id) {
+                    <li class="text-sm p-2 rounded-lg bg-slate-900/40 border border-white/5">
+                      <a [routerLink]="['/projects', task.projectId]" class="text-slate-200 hover:text-primary">
+                        {{ task.description }}
+                      </a>
+                      @if (task.projectName) {
+                        <span class="text-xs text-slate-500"> · {{ task.projectName }}</span>
+                      }
+                    </li>
+                  }
+                </ul>
+              </div>
+            }
+          }
+        </div>
+      }
+    </div>
+  </div>
+}

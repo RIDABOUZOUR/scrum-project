@@ -34,6 +34,11 @@ public class EpicController {
         return ResponseEntity.noContent().build();
     }
 
+    @PutMapping("/{id}")
+    public ResponseEntity<EpicResponseDto> updateEpic(@PathVariable("id") Long id, @Valid @RequestBody EpicRequestDto dto) {
+        return ResponseEntity.ok(epicService.updateEpic(id, dto));
+    }
+
     @GetMapping
     public ResponseEntity<PageResponseDTO<EpicResponseDto>> getAllEpics(@PathVariable("projectId") Long projectId, Pageable pageable) {
         return ResponseEntity.ok(epicService.getAllEpicsByProject(projectId, pageable));

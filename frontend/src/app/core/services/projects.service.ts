@@ -2,7 +2,7 @@ import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { environment } from '../../../environments/environment';
-import { Page, Project, ProjectDetails, ProjectRequest } from '../models/domain';
+import { AddMemberRequest, Epic, Page, ProductBacklog, ProductBacklogDetails, Project, ProjectDetails, ProjectRequest, Sprint } from '../models/domain';
 
 @Injectable({ providedIn: 'root' })
 export class ProjectsService {
@@ -32,23 +32,31 @@ export class ProjectsService {
     return this.http.delete<void>(`${this.base}/${id}`);
   }
 
-  getBacklog(id: number | string): Observable<{ id: number; projectId: number; userStoriesCount: number }> {
-    return this.http.get<{ id: number; projectId: number; userStoriesCount: number }>(
-      `${this.base}/${id}/productbacklog`
-    );
+  addMember(id: number | string, dto: AddMemberRequest): Observable<void> {
+    return this.http.post<void>(`${this.base}/${id}/members`, dto);
   }
 
-  getBacklogDetails(id: number | string): Observable<{ id: number; projectId: number; userStories: any[] }> {
-    return this.http.get<{ id: number; projectId: number; userStories: any[] }>(
-      `${this.base}/${id}/productbacklog/details`
-    );
+  updateMember(id: number | string, userId: number | string, roles: string[]): Observable<void> {
+    return this.http.put<void>(`${this.base}/${id}/members/${userId}`, { roles });
   }
 
-  getSprints(id: number | string): Observable<any[]> {
-    return this.http.get<any[]>(`${this.base}/${id}/sprints`);
+  removeMember(id: number | string, userId: number | string): Observable<void> {
+    return this.http.delete<void>(`${this.base}/${id}/members/${userId}`);
   }
 
-  getEpics(id: number | string): Observable<{ content: any[] }> {
-    return this.http.get<{ content: any[] }>(`${this.base}/${id}/productbacklog/epics`);
+  getBacklog(id: number | string): Observable<ProductBacklog> {
+    return this.http.get<ProductBacklog>(`${this.base}/${id}/productbacklog`);
+  }
+
+  getBacklogDetails(id: number | string): Observable<ProductBacklogDetails> {
+    return this.http.get<ProductBacklogDetails>(`${this.base}/${id}/productbacklog/details`);
+  }
+
+  getSprints(id: number | string): Observable<Sprint[]> {
+    return this.http.get<Sprint[]>(`${this.base}/${id}/sprints`);
+  }
+
+  getEpics(id: number | string): Observable<Page<Epic>> {
+    return this.http.get<Page<Epic>>(`${this.base}/${id}/productbacklog/epics`);
   }
 }

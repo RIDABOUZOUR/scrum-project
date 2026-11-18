@@ -1,0 +1,41 @@
+<div class="mb-8">
+  <h1 class="text-2xl font-semibold text-slate-100">My Tasks</h1>
+  <p class="text-slate-400 mt-1">Tasks assigned to you across all projects.</p>
+</div>
+
+@if (loading) {
+  <div class="flex items-center gap-2 text-slate-400"><app-spinner /> Loading…</div>
+}
+
+@if (!loading) {
+  @if (tasks.length === 0) {
+    <div class="glass p-6 rounded-2xl text-slate-400 text-sm">You have no tasks assigned.</div>
+  } @else {
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+      @for (status of statusOptions; track status) {
+        <div class="glass p-4 rounded-2xl">
+          <h2 class="text-sm font-semibold text-slate-300 mb-3">{{ pretty(status) }}</h2>
+          @if (byStatus(status).length === 0) {
+            <p class="text-xs text-slate-500">Nothing here.</p>
+          } @else {
+            <div class="space-y-2">
+              @for (task of byStatus(status); track task.id) {
+                <div class="p-3 rounded-xl bg-slate-900/40 border border-white/5">
+                  <p class="text-sm text-slate-100">{{ task.description }}</p>
+                  @if (task.projectName) {
+                    <a [routerLink]="['/projects', task.projectId]" class="text-xs text-primary hover:text-primary-hover">
+                      📁 {{ task.projectName }}
+                    </a>
+                  }
+                  @if (task.userStoryDescription) {
+                    <p class="text-xs text-slate-500 mt-1 truncate">{{ task.userStoryDescription }}</p>
+                  }
+                </div>
+              }
+            </div>
+          }
+        </div>
+      }
+    </div>
+  }
+}

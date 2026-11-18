@@ -11,4 +11,5 @@ public interface TaskService {
     List<TaskResponseDto> getTasksByUserStoryId(Long projectId, Long userStoryId);
     TaskResponseDto updateTask(Long projectId, Long userStoryId, Long taskId, TaskRequestDto dto);
     void deleteTask(Long projectId, Long userStoryId, Long taskId);
+    List<TaskResponseDto> getTasksForUser(Long userId);
 }

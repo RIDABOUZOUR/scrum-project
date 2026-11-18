@@ -46,6 +46,12 @@ export interface ProductBacklog {
   userStoriesCount: number;
 }
 
+export interface ProductBacklogDetails {
+  id: number;
+  projectId: number;
+  userStories: UserStory[];
+}
+
 export interface UserStory {
   id: number;
   description: string;
@@ -53,6 +59,7 @@ export interface UserStory {
   status: string;
   productBacklogId?: number;
   epicId?: number;
+  epicTitle?: string;
 }
 
 export interface Epic {
@@ -61,12 +68,20 @@ export interface Epic {
   productBacklogId?: number;
 }
 
+export interface EpicDetails extends Epic {
+  userStories?: UserStory[];
+}
+
 export interface Task {
   id: number;
   description: string;
   status: string;
   userStoryId?: number;
   assignedUserId?: number;
+  assignedUsername?: string;
+  userStoryDescription?: string;
+  projectId?: number;
+  projectName?: string;
 }
 
 export interface Sprint {
@@ -77,4 +92,55 @@ export interface Sprint {
   status: string;
   projectId?: number;
   sprintBacklogId?: number;
+}
+
+export interface SprintBacklog {
+  id: number;
+  sprintId: number;
+  userStories?: UserStory[];
+}
+
+export interface User {
+  id: number;
+  username: string;
+  email: string;
+}
+
+export interface UserDetails extends User {
+  memberships?: Membership[];
+}
+
+export interface UserRequest {
+  username: string;
+  email: string;
+  password?: string;
+}
+
+export interface EpicRequest {
+  title: string;
+}
+
+export interface UserStoryRequest {
+  description: string;
+  priority: string;
+  status?: string;
+  epicId?: number;
+}
+
+export interface TaskRequest {
+  description: string;
+  status: string;
+  assignedUserId?: number;
+}
+
+export interface SprintRequest {
+  goal: string;
+  startDate: string;
+  endDate: string;
+  status?: string;
+}
+
+export interface AddMemberRequest {
+  userId: number;
+  roles: string[];
 }

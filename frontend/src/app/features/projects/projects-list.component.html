@@ -11,17 +11,11 @@
 
 @if (loading) {
   <div class="flex items-center gap-2 text-slate-400">
-    <span class="spinner"></span> Loading projects…
+    <app-spinner /> Loading projects…
   </div>
 }
 
-@if (error) {
-  <div class="mb-6 p-3 rounded-lg text-sm bg-red-500/10 border border-red-500/20 text-red-300">
-    {{ error }}
-  </div>
-}
-
-@if (!loading && !error) {
+@if (!loading) {
   @if (projects.length === 0) {
     <div class="glass p-12 text-center text-slate-400">
       <p class="mb-4">No projects yet.</p>

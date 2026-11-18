@@ -72,4 +72,20 @@ public class SprintBacklogServiceImpl implements SprintBacklogService {
         
         return sprintMapper.toBacklogResponseDto(sprintBacklogRepository.save(backlog));
     }
+
+    @Override
+    public SprintBacklogResponseDto removeStoryFromBacklog(Long sprintId, Long storyId) {
+        SprintBacklog backlog = self.findEntityBySprintId(sprintId);
+        UserStory story = userStoryService.findEntityById(storyId);
+
+        if (backlog.getUserStories() != null) {
+            backlog.getUserStories().remove(story);
+        }
+        if (story.getSprintBacklog() != null && story.getSprintBacklog().getId().equals(backlog.getId())) {
+            story.setSprintBacklog(null);
+            story.setStatus(Status.TODO);
+        }
+
+        return sprintMapper.toBacklogResponseDto(sprintBacklogRepository.save(backlog));
+    }
 }

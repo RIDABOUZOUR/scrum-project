@@ -13,4 +13,5 @@ public interface UserService {
     PageResponseDTO<UserResponseDto> getAllUsers(Pageable pageable);
     UserDetailsDto getUser(Long id);
     org.example.scrumproject.entity.User findEntityById(Long id);
+    org.example.scrumproject.entity.User findEntityByUsername(String username);
 }

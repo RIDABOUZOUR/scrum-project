@@ -57,6 +57,28 @@ public class ProjectServiceImp implements ProjectService {
     }
 
     @Override
+    public void updateMemberRoles(Long projectId, Long userId, org.example.scrumproject.dto.membership.UpdateMemberRequestDto request) {
+        self.findEntityById(projectId);
+        org.example.scrumproject.entity.ProjectMembership membership = projectMembershipRepository
+                .findByProjectIdAndUserId(projectId, userId)
+                .orElseThrow(() -> new org.example.scrumproject.exception.MemberNotFoundException("Membership not found for project " + projectId + " and user " + userId));
+
+        membership.getRoles().clear();
+        membership.getRoles().addAll(request.getRoles());
+        projectMembershipRepository.save(membership);
+    }
+
+    @Override
+    public void removeMemberFromProject(Long projectId, Long userId) {
+        self.findEntityById(projectId);
+        org.example.scrumproject.entity.ProjectMembership membership = projectMembershipRepository
+                .findByProjectIdAndUserId(projectId, userId)
+                .orElseThrow(() -> new org.example.scrumproject.exception.MemberNotFoundException("Membership not found for project " + projectId + " and user " + userId));
+
+        projectMembershipRepository.delete(membership);
+    }
+
+    @Override
     public void deleteProject(Long id) {
         Project project = self.findEntityById(id);
         projectRepository.delete(project);

@@ -12,6 +12,9 @@ public interface TaskMapper {
 
     @Mapping(target = "userStoryId", source = "userStory.id")
     @Mapping(target = "assignedUserId", source = "assignedUser.id")
+    @Mapping(target = "userStoryDescription", source = "userStory.description")
+    @Mapping(target = "projectId", source = "userStory.productBacklog.project.id")
+    @Mapping(target = "projectName", source = "userStory.productBacklog.project.name")
     TaskResponseDto toResponseDto(Task task);
 
     @Mapping(target = "id", ignore = true)

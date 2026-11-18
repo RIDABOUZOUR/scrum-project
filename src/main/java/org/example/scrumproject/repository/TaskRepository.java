@@ -9,4 +9,5 @@ import java.util.List;
 @Repository
 public interface TaskRepository extends JpaRepository<Task, Long> {
     List<Task> findByUserStoryId(Long userStoryId);
+    List<Task> findByAssignedUserId(Long userId);
 }

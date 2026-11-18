@@ -64,6 +64,10 @@ public class UserStoryServiceImpl implements UserStoryService {
         
         userStoryMapper.updateUserStoryFromDto(dto, userStory);
         
+        if (dto.getStatus() != null) {
+            userStory.setStatus(dto.getStatus());
+        }
+        
         if (dto.getEpicId() != null) {
             Epic epic = epicService.findEntityById(dto.getEpicId());
             userStory.setEpic(epic);

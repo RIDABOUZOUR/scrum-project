@@ -64,6 +64,13 @@ public class EpicServiceImpl implements EpicService {
     }
 
     @Override
+    public EpicResponseDto updateEpic(Long id, EpicRequestDto dto) {
+        Epic epic = self.findEntityById(id);
+        epic.setTitle(dto.getTitle());
+        return epicMapper.toResponseDto(epicRepository.save(epic));
+    }
+
+    @Override
     @Transactional(readOnly = true)
     public PageResponseDTO<EpicResponseDto> getAllEpicsByProject(Long projectId, Pageable pageable) {
         Page<Epic> page = epicRepository.findAllByProductBacklogProjectId(projectId, pageable);

@@ -2,20 +2,22 @@ import { Component, inject, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Router, RouterLink } from '@angular/router';
 import { ProjectsService } from '../../core/services/projects.service';
+import { ToastService } from '../../core/services/toast.service';
+import { SpinnerComponent } from '../../shared/spinner/spinner.component';
 import { Project } from '../../core/models/domain';
 
 @Component({
   selector: 'app-projects-list',
   standalone: true,
-  imports: [CommonModule, RouterLink],
+  imports: [CommonModule, RouterLink, SpinnerComponent],
   templateUrl: './projects-list.component.html',
 })
 export class ProjectsListComponent implements OnInit {
   private projectsService = inject(ProjectsService);
   private router = inject(Router);
+  private toast = inject(ToastService);
 
   loading = true;
-  error = '';
   projects: Project[] = [];
   deleting = false;
 
@@ -31,7 +33,7 @@ export class ProjectsListComponent implements OnInit {
         this.loading = false;
       },
       error: (err) => {
-        this.error = err.error?.message || err.message || 'Failed to load projects';
+        this.toast.error(err.error?.message || err.message || 'Failed to load projects');
         this.loading = false;
       },
     });
@@ -47,9 +49,12 @@ export class ProjectsListComponent implements OnInit {
     }
     this.deleting = true;
     this.projectsService.delete(project.id).subscribe({
-      next: () => this.load(),
+      next: () => {
+        this.toast.success('Project deleted.');
+        this.load();
+      },
       error: (err) => {
-        this.error = err.error?.message || err.message || 'Failed to delete project';
+        this.toast.error(err.error?.message || err.message || 'Failed to delete project');
         this.deleting = false;
       },
     });

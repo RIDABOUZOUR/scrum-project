@@ -1,7 +1,7 @@
 <header class="mb-8">
   <a routerLink="/projects" class="text-sm text-primary hover:text-primary-hover transition">← Back to Projects</a>
-  <h1 class="text-2xl font-semibold text-slate-100 mt-2">New Project</h1>
-  <p class="text-slate-400 text-sm mt-1">Create a new Scrum project</p>
+   <h1 class="text-2xl font-semibold text-slate-100 mt-2">{{ isEdit ? 'Edit Project' : 'New Project' }}</h1>
+   <p class="text-slate-400 text-sm mt-1">{{ isEdit ? 'Update project details' : 'Create a new Scrum project' }}</p>
 </header>
 
 @if (error) {
@@ -61,6 +61,6 @@
   <button [disabled]="loading"
     class="w-full sm:w-auto flex items-center justify-center px-6 py-3 rounded-lg font-medium bg-primary hover:bg-primary-hover hover:-translate-y-px transition text-white disabled:opacity-60 disabled:cursor-not-allowed">
     @if (loading) { <span class="spinner"></span> }
-    Create Project
+    {{ isEdit ? 'Save Changes' : 'Create Project' }}
   </button>
 </form>

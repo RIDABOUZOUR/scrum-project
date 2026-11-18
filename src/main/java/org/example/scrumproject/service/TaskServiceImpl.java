@@ -86,6 +86,14 @@ public class TaskServiceImpl implements TaskService {
         taskRepository.delete(task);
     }
 
+    @Override
+    @Transactional(readOnly = true)
+    public List<TaskResponseDto> getTasksForUser(Long userId) {
+        return taskRepository.findByAssignedUserId(userId).stream()
+                .map(taskMapper::toResponseDto)
+                .toList();
+    }
+
     private UserStory validateUserStoryInProject(Long projectId, Long userStoryId) {
         UserStory userStory = userStoryService.findEntityById(userStoryId);
         

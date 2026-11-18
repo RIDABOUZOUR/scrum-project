@@ -27,4 +27,12 @@ public class SprintBacklogController {
             @PathVariable("storyId") Long storyId) {
         return ResponseEntity.ok(sprintBacklogService.addStoryToBacklog(sprintId, storyId));
     }
+
+    @DeleteMapping("/stories/{storyId}")
+    public ResponseEntity<SprintBacklogResponseDto> removeStoryFromBacklog(
+            @PathVariable("projectId") Long projectId,
+            @PathVariable("sprintId") Long sprintId,
+            @PathVariable("storyId") Long storyId) {
+        return ResponseEntity.ok(sprintBacklogService.removeStoryFromBacklog(sprintId, storyId));
+    }
 }

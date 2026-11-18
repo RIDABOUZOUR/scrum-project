@@ -2,6 +2,8 @@ package org.example.scrumproject.controller;
 
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import org.example.scrumproject.dto.membership.AddMemberRequestDto;
+import org.example.scrumproject.dto.membership.UpdateMemberRequestDto;
 import org.example.scrumproject.dto.page.PageResponseDTO;
 import org.example.scrumproject.dto.project.ProjectDetailsDto;
 import org.example.scrumproject.dto.project.ProjectRequestDTO;
@@ -50,8 +52,25 @@ public class ProjectController {
     @PostMapping("/{projectId}/members")
     public ResponseEntity<Void> addMemberToProject(
             @PathVariable("projectId") Long projectId,
-            @Valid @RequestBody org.example.scrumproject.dto.membership.AddMemberRequestDto request) {
+            @Valid @RequestBody AddMemberRequestDto request) {
         service.addMemberToProject(projectId, request);
         return ResponseEntity.status(HttpStatus.CREATED).build();
+    }
+
+    @PutMapping("/{projectId}/members/{userId}")
+    public ResponseEntity<Void> updateMemberRoles(
+            @PathVariable("projectId") Long projectId,
+            @PathVariable("userId") Long userId,
+            @Valid @RequestBody UpdateMemberRequestDto request) {
+        service.updateMemberRoles(projectId, userId, request);
+        return ResponseEntity.ok().build();
+    }
+
+    @DeleteMapping("/{projectId}/members/{userId}")
+    public ResponseEntity<Void> removeMemberFromProject(
+            @PathVariable("projectId") Long projectId,
+            @PathVariable("userId") Long userId) {
+        service.removeMemberFromProject(projectId, userId);
+        return ResponseEntity.noContent().build();
     }
 }

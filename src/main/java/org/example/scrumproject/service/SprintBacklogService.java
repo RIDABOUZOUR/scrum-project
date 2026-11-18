@@ -9,4 +9,5 @@ public interface SprintBacklogService {
     SprintBacklog findEntityBySprintId(Long sprintId);
     SprintBacklogResponseDto getSprintBacklog(Long sprintId);
     SprintBacklogResponseDto addStoryToBacklog(Long sprintId, Long storyId);
+    SprintBacklogResponseDto removeStoryFromBacklog(Long sprintId, Long storyId);
 }

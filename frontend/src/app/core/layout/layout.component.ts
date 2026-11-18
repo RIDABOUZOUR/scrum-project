@@ -16,6 +16,10 @@ export class LayoutComponent {
     return this.authService.currentUserValue;
   }
 
+  get isAdmin() {
+    return (this.currentUser?.roles ?? []).includes('ROLE_ADMIN');
+  }
+
   logout() {
     this.authService.logout();
     this.router.navigate(['/login']);
