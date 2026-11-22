@@ -24,7 +24,8 @@ jobs:
           distribution: temurin
           java-version: '21'
           cache: maven
-      # verify = unit + integration tests (H2) + JaCoCo check (>= 70 % lines)
+      # verify = unit + integration tests on PostgreSQL (Testcontainers, Docker is available on
+      # ubuntu-latest) + JaCoCo check (>= 85 % lines, >= 60 % branches, see pom.xml)
       - run: ./mvnw -B verify
       - uses: actions/upload-artifact@v4
         if: always()
