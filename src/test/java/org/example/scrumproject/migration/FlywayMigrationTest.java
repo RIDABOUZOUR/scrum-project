@@ -37,7 +37,7 @@ class FlywayMigrationTest {
 
         migrate(url);
 
-        assertThat(currentVersion(url)).isEqualTo("3");
+        assertThat(currentVersion(url)).isEqualTo("4");
         assertThat(query(url, "select count(*) from information_schema.tables where table_schema = 'public' "
                 + "and table_name in ('users','project','sprint','user_story','task','refresh_token')"))
                 .containsExactly("6");
@@ -48,13 +48,17 @@ class FlywayMigrationTest {
         String url = newDatabase();
         createLegacySchema(url);
         exec(url, "insert into user_story(description, status, priority, product_backlog_id) values "
-                + "('a', 0, 3, 1), ('b', 2, 0, 1), ('c', 1, 1, 1)");
+                + "('a', 0, 3, 1), ('b', 2, 0, 1), ('c', 1, 1, 1), ('d', null, 0, 1)");
 
         migrate(url);
 
-        assertThat(currentVersion(url)).isEqualTo("3");
+        assertThat(currentVersion(url)).isEqualTo("4");
         assertThat(query(url, "select status || '/' || priority from user_story order by id"))
-                .containsExactly("TODO/WONT_HAVE", "DONE/MUST_HAVE", "IN_PROGRESS/SHOULD_HAVE");
+                .as("a NULL status (left by the old PUT) becomes TODO")
+                .containsExactly("TODO/WONT_HAVE", "DONE/MUST_HAVE", "IN_PROGRESS/SHOULD_HAVE", "TODO/MUST_HAVE");
+        assertThatThrownBy(() -> exec(url, "update user_story set status = null where description = 'a'"))
+                .isInstanceOf(SQLException.class)
+                .hasMessageContaining("null");
         assertThat(query(url, "select count(*) from information_schema.tables where table_name = 'refresh_token'"))
                 .containsExactly("1");
     }
@@ -73,7 +77,7 @@ class FlywayMigrationTest {
         exec(url, "update sprint set status = 'COMPLETED' where goal = 'first'");
         migrate(url);
 
-        assertThat(currentVersion(url)).isEqualTo("3");
+        assertThat(currentVersion(url)).isEqualTo("4");
         assertThatThrownBy(() -> exec(url, "update sprint set status = 'ACTIVE' where goal = 'first'"))
                 .isInstanceOf(SQLException.class)
                 .hasMessageContaining("uk_sprint_one_active_per_project");

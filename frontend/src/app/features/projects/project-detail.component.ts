@@ -477,12 +477,16 @@ export class ProjectDetailComponent implements OnInit {
     return this.stories.filter((s) => !inSprint.has(s.id));
   }
 
-  addStoryToSprint(sprintId: number, storyId: number | string | null): void {
-    if (storyId === null || storyId === '' || storyId === undefined) return;
-    const id = Number(storyId);
-    this.sprintBacklogService.addStory(this.id, sprintId, id).subscribe({
+  /** Story selected in each sprint's "Add story…" dropdown, by sprint id. */
+  storyToAdd: Record<number, number | null> = {};
+
+  addStoryToSprint(sprintId: number, storyId: number | null): void {
+    if (storyId === null || !Number.isInteger(storyId)) return;
+    this.sprintBacklogService.addStory(this.id, sprintId, storyId).subscribe({
       next: (sb) => {
-        this.sprintBacklogs[sprintId] = sb;
+        // The story may have left another (planned) sprint: drop the other cached backlogs
+        this.sprintBacklogs = { [sprintId]: sb };
+        this.storyToAdd[sprintId] = null;
         this.load();
       },
       error: (err) => { this.fail(err, 'Failed to add story to sprint'); },

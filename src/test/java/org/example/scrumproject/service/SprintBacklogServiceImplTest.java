@@ -105,4 +105,73 @@ class SprintBacklogServiceImplTest {
                 .isInstanceOf(BusinessRuleException.class);
         verify(sprintBacklogRepository, never()).save(any());
     }
+
+    // ── Story already planned in another sprint ────────────────────────────────
+
+    private SprintBacklog otherSprintBacklog(SprintStatus status) {
+        Sprint other = new Sprint();
+        other.setId(2L);
+        other.setStatus(status);
+        SprintBacklog otherBacklog = SprintBacklog.builder().id(2L).sprint(other).build();
+        otherBacklog.getUserStories().add(story);
+        story.setSprintBacklog(otherBacklog);
+        return otherBacklog;
+    }
+
+    @Test
+    void addStoryToBacklog_StoryInActiveSprint_Rejected() {
+        SprintBacklog otherBacklog = otherSprintBacklog(SprintStatus.ACTIVE);
+        when(sprintBacklogRepository.findBySprintIdAndSprintProjectId(1L, 1L)).thenReturn(Optional.of(backlog));
+        when(userStoryService.findEntityInProject(1L, 1L)).thenReturn(story);
+
+        Assertions.assertThatThrownBy(() -> sprintBacklogService.addStoryToBacklog(1L, 1L, 1L))
+                .isInstanceOf(BusinessRuleException.class)
+                .hasMessageContaining("active sprint 2");
+        assertThat(story.getSprintBacklog()).isSameAs(otherBacklog);
+        assertThat(otherBacklog.getUserStories()).containsExactly(story);
+        verify(sprintBacklogRepository, never()).save(any());
+    }
+
+    @Test
+    void addStoryToBacklog_StoryInCompletedSprint_Rejected() {
+        SprintBacklog otherBacklog = otherSprintBacklog(SprintStatus.COMPLETED);
+        when(sprintBacklogRepository.findBySprintIdAndSprintProjectId(1L, 1L)).thenReturn(Optional.of(backlog));
+        when(userStoryService.findEntityInProject(1L, 1L)).thenReturn(story);
+
+        Assertions.assertThatThrownBy(() -> sprintBacklogService.addStoryToBacklog(1L, 1L, 1L))
+                .isInstanceOf(BusinessRuleException.class)
+                .hasMessageContaining("completed sprint 2");
+        assertThat(story.getSprintBacklog()).isSameAs(otherBacklog);
+        verify(sprintBacklogRepository, never()).save(any());
+    }
+
+    @Test
+    void addStoryToBacklog_StoryInPlannedSprint_IsMoved() {
+        SprintBacklog otherBacklog = otherSprintBacklog(SprintStatus.PLANNED);
+        when(sprintBacklogRepository.findBySprintIdAndSprintProjectId(1L, 1L)).thenReturn(Optional.of(backlog));
+        when(userStoryService.findEntityInProject(1L, 1L)).thenReturn(story);
+        when(sprintBacklogRepository.save(backlog)).thenReturn(backlog);
+        when(sprintMapper.toBacklogResponseDto(backlog)).thenReturn(new SprintBacklogResponseDto());
+
+        sprintBacklogService.addStoryToBacklog(1L, 1L, 1L);
+
+        assertThat(story.getSprintBacklog()).isSameAs(backlog);
+        assertThat(otherBacklog.getUserStories()).isEmpty();
+        assertThat(backlog.getUserStories()).containsExactly(story);
+    }
+
+    @Test
+    void addStoryToBacklog_SameSprintTwice_IsIdempotent() {
+        sprint.setStatus(SprintStatus.ACTIVE);
+        backlog.getUserStories().add(story);
+        story.setSprintBacklog(backlog);
+        when(sprintBacklogRepository.findBySprintIdAndSprintProjectId(1L, 1L)).thenReturn(Optional.of(backlog));
+        when(userStoryService.findEntityInProject(1L, 1L)).thenReturn(story);
+        when(sprintBacklogRepository.save(backlog)).thenReturn(backlog);
+        when(sprintMapper.toBacklogResponseDto(backlog)).thenReturn(new SprintBacklogResponseDto());
+
+        sprintBacklogService.addStoryToBacklog(1L, 1L, 1L);
+
+        assertThat(backlog.getUserStories()).containsExactly(story);
+    }
 }

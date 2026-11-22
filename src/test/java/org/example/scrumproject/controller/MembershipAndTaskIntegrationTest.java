@@ -108,6 +108,94 @@ class MembershipAndTaskIntegrationTest {
                 .andExpect(status().isNotFound());
     }
 
+    @Test
+    void scrumMaster_cannotTakeOverTheProductOwnerRole() throws Exception {
+        User dave = saveUser("dave");
+        addMember(dave, Role.SCRUM_MASTER);
+        String members = "/api/projects/" + project.getId() + "/members";
+
+        // Promote himself, or bring in an accomplice as PRODUCT_OWNER: refused
+        mockMvc.perform(put(members + "/{u}", dave.getId()).with(user("dave"))
+                        .contentType(MediaType.APPLICATION_JSON).content("{\"roles\":[\"PRODUCT_OWNER\"]}"))
+                .andExpect(status().isForbidden());
+        mockMvc.perform(post(members).with(user("dave")).contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"userId\":" + carol.getId() + ",\"roles\":[\"PRODUCT_OWNER\"]}"))
+                .andExpect(status().isForbidden());
+        // Demote or remove the Product Owner: refused
+        mockMvc.perform(put(members + "/{u}", alice.getId()).with(user("dave"))
+                        .contentType(MediaType.APPLICATION_JSON).content("{\"roles\":[\"DEVELOPER\"]}"))
+                .andExpect(status().isForbidden());
+        mockMvc.perform(delete(members + "/{u}", alice.getId()).with(user("dave")))
+                .andExpect(status().isForbidden());
+        // Delete the project: still refused
+        mockMvc.perform(delete("/api/projects/{p}", project.getId()).with(user("dave")))
+                .andExpect(status().isForbidden());
+
+        // Managing the team stays possible
+        mockMvc.perform(post(members).with(user("dave")).contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"userId\":" + carol.getId() + ",\"roles\":[\"DEVELOPER\"]}"))
+                .andExpect(status().isCreated());
+        mockMvc.perform(put(members + "/{u}", bob.getId()).with(user("dave"))
+                        .contentType(MediaType.APPLICATION_JSON).content("{\"roles\":[\"DEVELOPER\",\"SCRUM_MASTER\"]}"))
+                .andExpect(status().isOk());
+        mockMvc.perform(delete(members + "/{u}", carol.getId()).with(user("dave")))
+                .andExpect(status().isNoContent());
+    }
+
+    @Test
+    void lastProductOwner_cannotBeRemovedOrDemoted() throws Exception {
+        String members = "/api/projects/" + project.getId() + "/members";
+
+        mockMvc.perform(put(members + "/{u}", alice.getId()).with(user("alice"))
+                        .contentType(MediaType.APPLICATION_JSON).content("{\"roles\":[\"DEVELOPER\"]}"))
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.message").value(containsString("at least one Product Owner")));
+        mockMvc.perform(delete(members + "/{u}", alice.getId()).with(user("alice")))
+                .andExpect(status().isConflict());
+
+        // Once a second Product Owner exists, alice may step down
+        mockMvc.perform(post(members).with(user("alice")).contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"userId\":" + carol.getId() + ",\"roles\":[\"PRODUCT_OWNER\"]}"))
+                .andExpect(status().isCreated());
+        mockMvc.perform(put(members + "/{u}", alice.getId()).with(user("alice"))
+                        .contentType(MediaType.APPLICATION_JSON).content("{\"roles\":[\"DEVELOPER\"]}"))
+                .andExpect(status().isOk());
+        mockMvc.perform(delete(members + "/{u}", carol.getId()).with(user("carol")))
+                .andExpect(status().isConflict());
+    }
+
+    // ── Updates without a status ───────────────────────────────────────────────
+
+    @Test
+    void updatingAStoryWithoutStatus_keepsItsStatusAndPriority() throws Exception {
+        story.setStatus(Status.IN_PROGRESS);
+        userStoryRepository.saveAndFlush(story);
+
+        mockMvc.perform(put("/api/projects/{p}/productbacklog/userstories/{s}", project.getId(), story.getId())
+                        .with(user("alice")).contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"description\":\"As a user I want z So that y\"}"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.description").value("As a user I want z So that y"))
+                .andExpect(jsonPath("$.status").value("IN_PROGRESS"))
+                .andExpect(jsonPath("$.priority").value("MUST_HAVE"));
+    }
+
+    @Test
+    void updatingATaskWithoutStatus_keepsItsStatus() throws Exception {
+        String tasks = "/api/projects/" + project.getId() + "/productbacklog/userstories/" + story.getId() + "/tasks";
+        String created = mockMvc.perform(post(tasks).with(user("bob")).contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"description\":\"t\",\"status\":\"IN_PROGRESS\"}"))
+                .andExpect(status().isCreated())
+                .andReturn().getResponse().getContentAsString();
+        long taskId = JsonPath.parse(created).read("$.id", Long.class);
+
+        mockMvc.perform(put(tasks + "/{t}", taskId).with(user("bob")).contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"description\":\"renamed\"}"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.description").value("renamed"))
+                .andExpect(jsonPath("$.status").value("IN_PROGRESS"));
+    }
+
     // ── Tasks ──────────────────────────────────────────────────────────────────
 
     @Test

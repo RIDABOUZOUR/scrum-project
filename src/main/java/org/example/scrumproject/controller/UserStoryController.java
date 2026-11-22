@@ -35,7 +35,7 @@ public class UserStoryController {
         return ResponseEntity.ok(userStoryService.getUserStory(projectId, id));
     }
 
-    /** Full replacement: fields absent from the body (e.g. epicId) are cleared. */
+    /** Updates the story. An absent epicId detaches it from its epic; an absent status or priority is kept. */
     @PutMapping("/{id}")
     public ResponseEntity<UserStoryResponseDto> updateUserStory(@PathVariable("projectId") Long projectId, @PathVariable("id") Long id,
                                                                 @Valid @RequestBody UserStoryRequestDto dto) {

@@ -24,6 +24,9 @@ import org.example.scrumproject.exception.MemberNotFoundException;
 import org.example.scrumproject.exception.UserNotFoundException;
 import org.example.scrumproject.repository.ProjectMembershipRepository;
 import org.example.scrumproject.repository.UserRepository;
+import org.example.scrumproject.exception.BusinessRuleException;
+import org.example.scrumproject.security.ProjectSecurity;
+import org.springframework.security.access.AccessDeniedException;
 
 @Service
 @RequiredArgsConstructor
@@ -34,6 +37,7 @@ public class ProjectServiceImpl implements ProjectService {
     private final ProductBacklogService productBacklogService;
     private final UserRepository userRepository;
     private final ProjectMembershipRepository projectMembershipRepository;
+    private final ProjectSecurity projectSecurity;
 
 
     @Override
@@ -70,6 +74,10 @@ public class ProjectServiceImpl implements ProjectService {
                         .roles(new HashSet<>())
                         .build());
 
+        if (request.getRoles().contains(Role.PRODUCT_OWNER)) {
+            requireProductOwner(projectId, "Only a Product Owner can grant the Product Owner role");
+        }
+
         membership.getRoles().addAll(request.getRoles());
         projectMembershipRepository.save(membership);
     }
@@ -77,9 +85,19 @@ public class ProjectServiceImpl implements ProjectService {
     @Override
     public void updateMemberRoles(Long projectId, Long userId, UpdateMemberRequestDto request) {
         findEntityById(projectId);
-        ProjectMembership membership = projectMembershipRepository
-                .findByProjectIdAndUserId(projectId, userId)
-                .orElseThrow(() -> new MemberNotFoundException("Membership not found for project " + projectId + " and user " + userId));
+        ProjectMembership membership = findMembership(projectId, userId);
+
+        boolean wasOwner = isOwner(membership);
+        boolean staysOwner = request.getRoles().contains(Role.PRODUCT_OWNER);
+        if (wasOwner || staysOwner) {
+            // Granting, keeping or revoking PRODUCT_OWNER: a Scrum Master must not promote himself
+            // (he could then delete the project) nor demote the Product Owner.
+            requireProductOwner(projectId, "Only a Product Owner can change the roles of a Product Owner "
+                    + "or grant the Product Owner role");
+        }
+        if (wasOwner && !staysOwner) {
+            requireAnotherOwner(projectId, "The project must keep at least one Product Owner");
+        }
 
         membership.getRoles().clear();
         membership.getRoles().addAll(request.getRoles());
@@ -89,11 +107,38 @@ public class ProjectServiceImpl implements ProjectService {
     @Override
     public void removeMemberFromProject(Long projectId, Long userId) {
         findEntityById(projectId);
-        ProjectMembership membership = projectMembershipRepository
-                .findByProjectIdAndUserId(projectId, userId)
-                .orElseThrow(() -> new MemberNotFoundException("Membership not found for project " + projectId + " and user " + userId));
+        ProjectMembership membership = findMembership(projectId, userId);
+
+        if (isOwner(membership)) {
+            requireProductOwner(projectId, "Only a Product Owner can remove a Product Owner");
+            requireAnotherOwner(projectId, "The last Product Owner cannot be removed from the project");
+        }
 
         projectMembershipRepository.delete(membership);
+    }
+
+    private ProjectMembership findMembership(Long projectId, Long userId) {
+        return projectMembershipRepository
+                .findByProjectIdAndUserId(projectId, userId)
+                .orElseThrow(() -> new MemberNotFoundException("Membership not found for project " + projectId + " and user " + userId));
+    }
+
+    private static boolean isOwner(ProjectMembership membership) {
+        return membership.getRoles() != null && membership.getRoles().contains(Role.PRODUCT_OWNER);
+    }
+
+    /** The caller must be a PRODUCT_OWNER of the project (or a system admin). */
+    private void requireProductOwner(Long projectId, String message) {
+        if (!projectSecurity.hasAnyRole(projectId, Role.PRODUCT_OWNER.name())) {
+            throw new AccessDeniedException(message);
+        }
+    }
+
+    /** Called before removing the PRODUCT_OWNER role from one member: another owner must remain. */
+    private void requireAnotherOwner(Long projectId, String message) {
+        if (projectMembershipRepository.countByProjectIdAndRole(projectId, Role.PRODUCT_OWNER) <= 1) {
+            throw new BusinessRuleException(message);
+        }
     }
 
     @Override

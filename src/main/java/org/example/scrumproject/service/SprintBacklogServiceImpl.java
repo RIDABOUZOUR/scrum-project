@@ -54,9 +54,20 @@ public class SprintBacklogServiceImpl implements SprintBacklogService {
         // The story must belong to the same project as the sprint
         UserStory story = userStoryService.findEntityInProject(projectId, storyId);
 
-        // Dissociate from old backlog if any
-        if (story.getSprintBacklog() != null) {
-            story.getSprintBacklog().getUserStories().remove(story);
+        // Already planned in another sprint: only a PLANNED sprint may give it up. Taking it from an
+        // ACTIVE sprint would silently change the team's commitment, and from a COMPLETED one, its history.
+        SprintBacklog previous = story.getSprintBacklog();
+        if (previous != null && !previous.getId().equals(backlog.getId())) {
+            Sprint previousSprint = previous.getSprint();
+            if (previousSprint != null && previousSprint.getStatus() != null
+                    && previousSprint.getStatus() != SprintStatus.PLANNED) {
+                throw new BusinessRuleException("User story " + storyId + " already belongs to the "
+                        + previousSprint.getStatus().name().toLowerCase() + " sprint " + previousSprint.getId()
+                        + (previousSprint.getStatus() == SprintStatus.ACTIVE
+                                ? "; remove it from that sprint first"
+                                : " and cannot be moved"));
+            }
+            previous.getUserStories().remove(story);
         }
 
         // Set bidirectional relationship

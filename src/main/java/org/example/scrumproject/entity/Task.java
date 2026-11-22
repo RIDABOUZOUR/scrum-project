@@ -17,6 +17,7 @@ public class Task {
 
     private String description;
     @Enumerated(EnumType.STRING)
+    @Column(nullable = false)
     private Status status;
 
     @ManyToOne

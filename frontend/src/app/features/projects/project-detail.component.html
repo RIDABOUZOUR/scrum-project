@@ -326,12 +326,14 @@
                       <p class="text-xs text-slate-500">No stories in sprint.</p>
                     }
                     <div class="flex gap-2 pt-1">
-                      <select #storySelect
+                      <!-- ngModel is required: without it [ngValue] is ignored and the option value is its text -->
+                      <select [(ngModel)]="storyToAdd[sprint.id]"
                         class="flex-1 px-2 py-1 rounded-lg bg-slate-900/50 border border-white/10 text-slate-100 text-xs">
                         <option [ngValue]="null">Add story…</option>
                         @for (s of availableStories(sprint.id); track s.id) { <option [ngValue]="s.id">{{ s.description }}</option> }
                       </select>
-                      <button (click)="addStoryToSprint(sprint.id, storySelect.value)" class="px-2 py-1 rounded-lg bg-primary hover:bg-primary-hover text-white text-xs">Add</button>
+                      <button (click)="addStoryToSprint(sprint.id, storyToAdd[sprint.id] ?? null)" [disabled]="storyToAdd[sprint.id] == null"
+                        class="px-2 py-1 rounded-lg bg-primary hover:bg-primary-hover text-white text-xs disabled:opacity-50 disabled:cursor-not-allowed">Add</button>
                     </div>
                   </div>
                 }

@@ -45,6 +45,8 @@ class ProjectServiceImplTest {
     private UserRepository userRepository;
     @Mock
     private ProjectMembershipRepository projectMembershipRepository;
+    @Mock
+    private org.example.scrumproject.security.ProjectSecurity projectSecurity;
     @InjectMocks
     private ProjectServiceImpl service;
 
